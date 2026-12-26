@@ -1,0 +1,13 @@
+{
+  "name": "wideopenweb-com",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npx --yes serve dist -l 4173"
+  },
+  "dependencies": {
+    "marked": "^15.0.0"
+  }
+}

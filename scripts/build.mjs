@@ -1,0 +1,1494 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const CONTENT_DIR = path.join(ROOT, 'content');
+const ESSAYS_DIR = path.join(CONTENT_DIR, 'essays');
+const DIST_DIR = path.join(ROOT, 'dist');
+
+const SITE_URL = 'https://wideopenweb.com';
+const SITE_TITLE = 'Wide Open Web (WOW)';
+const SITE_TAGLINE = 'Drag the web back from the walled gardens.';
+const SITE_DESCRIPTION =
+  'Wide Open Web (WOW) is an open-source effort to reimagine the social web as portable, decentralized, static-first utilities built on git, HTML, Markdown, and DNS.';
+const GITHUB_ORG = 'https://github.com/wideopenweb';
+
+marked.setOptions({
+  gfm: true,
+  breaks: false,
+});
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeXml(str) {
+  return escapeHtml(str).replace(/'/g, '&apos;');
+}
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function writeOut(relPath, content) {
+  const fullPath = path.join(DIST_DIR, relPath);
+  ensureDir(path.dirname(fullPath));
+  fs.writeFileSync(fullPath, content, 'utf8');
+}
+
+function parseMeta(raw) {
+  const meta = {};
+  const lines = raw.split('\n');
+  let bodyStart = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^<!--\s*(\w+)\s*:\s*(.+?)\s*-->$/);
+    if (m) {
+      meta[m[1].toLowerCase()] = m[2].trim();
+      bodyStart = i + 1;
+    } else if (lines[i].trim() === '') {
+      bodyStart = i + 1;
+    } else {
+      break;
+    }
+  }
+  const body = lines.slice(bodyStart).join('\n').trim() + '\n';
+  return { meta, body };
+}
+
+function stripLeadingH1(md) {
+  return md.replace(/^#\s+.+\n+/, '');
+}
+
+function estimateReadingTime(text) {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 220));
+  return `${mins} min read`;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+const REPOS = [
+  {
+    name: 'feed',
+    badge: 'ACTIVE',
+    role: 'Blogging & Social Feed',
+    description:
+      'Turns a structured git repository of Markdown posts and local images into a fast, portable web feed. No database, no platform lock-in.',
+    url: 'https://github.com/wideopenweb/feed',
+  },
+  {
+    name: 'feed-ios',
+    badge: 'IN PROGRESS',
+    role: 'Mobile Writer & Future Node',
+    description:
+      'An iOS writer first, then a reader — with the long-term goal of hosting a personal distributed site straight from the device in your pocket.',
+    url: 'https://github.com/wideopenweb/feed-ios',
+  },
+  {
+    name: 'identity',
+    badge: 'EXPLORING',
+    role: 'Portable Identity (vCard)',
+    description:
+      'Open public and private identity built on simple, durable standards like vCard instead of proprietary social graph silos.',
+    url: 'https://github.com/wideopenweb/identity',
+  },
+  {
+    name: 'authentication',
+    badge: 'EXPLORING',
+    role: 'Open Meta-Auth (WOWA)',
+    description:
+      'An open authentication layer wrapping existing providers so independent sites do not have to reinforce Big Tech login monopolies.',
+    url: 'https://github.com/wideopenweb/authentication',
+  },
+  {
+    name: 'chat',
+    badge: 'CONCEPT',
+    role: 'Open Messaging',
+    description:
+      'An open messaging utility outside closed chat gardens — portable conversations you actually control.',
+    url: 'https://github.com/wideopenweb/chat',
+  },
+];
+
+const LIVE_EXAMPLES = [
+  {
+    title: 'benlackey.com',
+    subtitle: 'Personal WOW Feed',
+    description:
+      'Static HTML, WebP photo galleries, RSS, and OpenGraph cards built directly from a plain git repo of Markdown folders.',
+    url: 'https://benlackey.com',
+    repoUrl: 'https://github.com/benofben/benlackey',
+  },
+  {
+    title: 'jrucs.com/feed',
+    subtitle: 'Project Updates Feed',
+    description:
+      'Official development feed for the JRUCS open-source trading card game system, published in the Wide Open Web format.',
+    url: 'https://jrucs.com/feed',
+    repoUrl: 'https://github.com/jrucs/jrucs-feed',
+  },
+];
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0b0f14"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-opacity="0.7"/>
+  <circle cx="20" cy="32" r="5" fill="#2dd4bf"/>
+  <circle cx="44" cy="20" r="5" fill="#38bdf8"/>
+  <circle cx="44" cy="44" r="5" fill="#2dd4bf"/>
+  <path d="M24.5 29.8L39.5 22.2M24.5 34.2L39.5 41.8M44 25V39" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+const ARCHITECTURE_SVG = `<svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Wide Open Web architecture diagram: Git repository of Markdown and images builds into static HTML, RSS, and raw Markdown endpoints for humans, AI agents, and cross-instance reply graphs." xmlns="http://www.w3.org/2000/svg" class="arch-svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65"/>
+    </marker>
+  </defs>
+
+  <!-- Node 1: Git Repo -->
+  <rect x="16" y="38" width="218" height="174" rx="12" class="svg-card"/>
+  <text x="34" y="66" class="svg-eyebrow">01 / AUTHORING</text>
+  <text x="34" y="92" class="svg-title">Portable Git Repo</text>
+  <text x="34" y="120" class="svg-mono">posts/261124 - WOW/</text>
+  <text x="48" y="140" class="svg-mono-muted">├─ README.md</text>
+  <text x="48" y="158" class="svg-mono-muted">└─ photos.jpeg</text>
+  <text x="34" y="188" class="svg-caption">Versioned · Forkable · Yours</text>
+
+  <!-- Arrow 1 -->
+  <line x1="234" y1="125" x2="288" y2="125" class="svg-edge" marker-end="url(#arrow)"/>
+
+  <!-- Node 2: Static Build -->
+  <rect x="294" y="38" width="234" height="174" rx="12" class="svg-card svg-card-accent"/>
+  <text x="312" y="66" class="svg-eyebrow">02 / STATIC BUILD</text>
+  <text x="312" y="92" class="svg-title">Zero-Lock-In Output</text>
+  <text x="312" y="120" class="svg-mono">index.html + deep links</text>
+  <text x="312" y="140" class="svg-mono">raw .md + /llms.txt</text>
+  <text x="312" y="160" class="svg-mono">rss.xml + vCard identity</text>
+  <text x="312" y="188" class="svg-caption">GitHub Pages · Any Host · Device</text>
+
+  <!-- Arrows out -->
+  <path d="M528 92 C558 92, 558 64, 588 64" fill="none" class="svg-edge" marker-end="url(#arrow)"/>
+  <path d="M528 125 L588 125" fill="none" class="svg-edge" marker-end="url(#arrow)"/>
+  <path d="M528 158 C558 158, 558 186, 588 186" fill="none" class="svg-edge" marker-end="url(#arrow)"/>
+
+  <!-- Right Stack: Consumers -->
+  <rect x="594" y="34" width="250" height="54" rx="10" class="svg-card"/>
+  <text x="612" y="57" class="svg-small-title">Humans &amp; Open Readers</text>
+  <text x="612" y="75" class="svg-caption">Chronological feeds, zero e-drugs</text>
+
+  <rect x="594" y="98" width="250" height="54" rx="10" class="svg-card"/>
+  <text x="612" y="121" class="svg-small-title">AI Agents &amp; Archivers</text>
+  <text x="612" y="139" class="svg-caption">Clean HTML, Markdown &amp; llms.txt</text>
+
+  <rect x="594" y="162" width="250" height="54" rx="10" class="svg-card"/>
+  <text x="612" y="185" class="svg-small-title">Cross-Instance Reply Graph</text>
+  <text x="612" y="203" class="svg-caption">Posts &amp; replies as linked nodes</text>
+</svg>`;
+
+const CSS = `:root {
+  --bg: #0b0f14;
+  --bg-elevated: #111822;
+  --bg-subtle: #151f2c;
+  --text: #eef2f6;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #2dd4bf;
+  --accent-2: #38bdf8;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  --grid-dot: rgba(148, 163, 184, 0.14);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  --max-w: 1040px;
+  --prose-w: 720px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f8fafc;
+    --bg-elevated: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #0f766e;
+    --accent-2: #0284c7;
+    --accent-soft: rgba(15, 118, 110, 0.09);
+    --border: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.2);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    --grid-dot: rgba(15, 23, 42, 0.09);
+  }
+}
+
+:root[data-theme='light'] {
+  --bg: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --accent: #0f766e;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --grid-dot: rgba(15, 23, 42, 0.09);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 1.02rem;
+}
+
+.brand:hover { text-decoration: none; }
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+  color: var(--text);
+  background: var(--bg-subtle);
+  text-decoration: none;
+}
+
+.nav a.nav-mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.theme-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.theme-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* Main */
+main { flex: 1; }
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 72px 0 56px;
+  border-bottom: 1px solid var(--border);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hero-inner {
+  max-width: 780px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.hero h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.hero-lead {
+  margin: 0 0 30px;
+  font-size: clamp(1.08rem, 2vw, 1.26rem);
+  color: var(--text-muted);
+  max-width: 660px;
+  line-height: 1.6;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  background: var(--bg-elevated);
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #061316;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, #ffffff);
+  color: #061316;
+}
+
+:root[data-theme='light'] .btn-primary {
+  color: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .btn-primary {
+    color: #ffffff;
+  }
+}
+
+.btn-ghost {
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Sections */
+.section {
+  padding: 64px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-of-type {
+  border-bottom: none;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.section-sub {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+
+/* Grids & Cards */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 820px) {
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+
+.card-link {
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.card-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.card-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.repo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.repo-name {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.pill-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.repo-role {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+/* Architecture SVG */
+.arch-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.arch-svg {
+  display: block;
+  min-width: 680px;
+  color: var(--text);
+}
+
+.svg-card {
+  fill: var(--bg-subtle);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.svg-card-accent {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.svg-edge {
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+}
+
+.svg-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.svg-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.svg-small-title {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.svg-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text);
+}
+
+.svg-mono-muted {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--text-muted);
+}
+
+.svg-caption {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--text-muted);
+}
+
+/* Essay list */
+.essay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.essay-row {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease;
+}
+
+.essay-row:hover {
+  border-color: var(--accent);
+}
+
+.essay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.essay-title {
+  margin: 0;
+  font-size: 1.22rem;
+  letter-spacing: -0.015em;
+}
+
+.essay-title a {
+  color: var(--text);
+}
+
+.essay-title a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.essay-summary {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+/* Prose / Article pages */
+.page-banner {
+  padding: 52px 0 36px;
+  border-bottom: 1px solid var(--border);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.page-banner h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 4vw, 2.85rem);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  max-width: var(--prose-w);
+}
+
+.page-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.prose-wrap {
+  padding: 48px 0 72px;
+}
+
+.prose {
+  max-width: var(--prose-w);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.prose h2 {
+  margin: 2.2em 0 0.7em;
+  font-size: 1.48rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--border);
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
+}
+
+.prose h3 {
+  margin: 1.7em 0 0.5em;
+  font-size: 1.18rem;
+  letter-spacing: -0.015em;
+}
+
+.prose p {
+  margin: 0 0 1.2em;
+  color: var(--text);
+}
+
+.prose ul, .prose ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin-bottom: 0.55em;
+}
+
+.prose strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-elevated);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-muted);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-subtle);
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.prose pre {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  margin: 1.4em 0;
+}
+
+.prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.2em 0;
+}
+
+.source-callout {
+  margin-top: 40px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 36px 0 48px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 24px;
+  align-items: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+`;
+
+const THEME_SCRIPT = `<script>
+(function(){
+  var s = localStorage.getItem('wow-theme');
+  if (s === 'light' || s === 'dark') document.documentElement.setAttribute('data-theme', s);
+})();
+</script>`;
+
+const THEME_TOGGLE_SCRIPT = `<script>
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-theme-toggle]');
+  if (!btn) return;
+  var cur = document.documentElement.getAttribute('data-theme');
+  var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+  var next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersLight ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('wow-theme', next);
+});
+</script>`;
+
+function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath, bodyHtml }) {
+  const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE}`;
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+
+  const navItem = (href, label, key, extraClass = '') => {
+    const current = activeNav === key ? ' aria-current="page"' : '';
+    const cls = extraClass ? ` class="${extraClass}"` : '';
+    return `<a href="${href}"${current}${cls}>${label}</a>`;
+  };
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="${escapeHtml(SITE_TITLE)} RSS" href="/rss.xml">
+  ${rawMdPath ? `<link rel="alternate" type="text/markdown" title="Markdown source" href="${escapeHtml(rawMdPath)}">` : ''}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(fullTitle)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+  <meta property="og:site_name" content="${escapeHtml(SITE_TITLE)}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <link rel="stylesheet" href="/styles.css">
+  ${THEME_SCRIPT}
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" class="brand-mark" width="28" height="28">
+        <span>Wide Open Web</span>
+        <span class="brand-tag">WOW</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        ${navItem('/manifesto/', 'Manifesto', 'manifesto')}
+        ${navItem('/stack/', 'Stack', 'stack')}
+        ${navItem('/essays/', 'Essays', 'essays')}
+        <a href="${GITHUB_ORG}" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="/llms.txt" class="nav-mono">llms.txt</a>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle light or dark theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    ${bodyHtml}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Wide Open Web</strong> — Pure static HTML &amp; Markdown. Zero frameworks.
+      </div>
+      <div class="footer-links">
+        <a href="/manifesto.md">manifesto.md</a>
+        <a href="/stack.md">stack.md</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/rss.xml">rss.xml</a>
+        <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>
+      </div>
+    </div>
+  </footer>
+  ${THEME_TOGGLE_SCRIPT}
+</body>
+</html>
+`;
+}
+
+function loadEssays() {
+  const files = fs.readdirSync(ESSAYS_DIR).filter((f) => f.endsWith('.md'));
+  const essays = files.map((file) => {
+    const slug = file.replace(/\.md$/, '');
+    const raw = fs.readFileSync(path.join(ESSAYS_DIR, file), 'utf8');
+    const { meta, body } = parseMeta(raw);
+    const title = meta.title || slug;
+    const date = meta.date || '';
+    const summary = meta.summary || '';
+    const source = meta.source || '';
+    const bodyWithoutH1 = stripLeadingH1(body);
+    const html = marked.parse(bodyWithoutH1);
+    return {
+      slug,
+      title,
+      date,
+      summary,
+      source,
+      readingTime: estimateReadingTime(bodyWithoutH1),
+      markdown: body,
+      html,
+      urlPath: `/essays/${slug}/`,
+      mdPath: `/essays/${slug}.md`,
+    };
+  });
+
+  essays.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  return essays;
+}
+
+function renderHome(essays) {
+  const repoCards = REPOS.map(
+    (r) => `
+      <a class="card card-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
+        <div class="repo-top">
+          <span class="repo-name">wideopenweb/${escapeHtml(r.name)}</span>
+          <span class="pill ${r.badge === 'ACTIVE' ? 'pill-active' : ''}">${escapeHtml(r.badge)}</span>
+        </div>
+        <div class="repo-role">${escapeHtml(r.role)}</div>
+        <p>${escapeHtml(r.description)}</p>
+        <div class="card-foot">
+          <span>View repo ↗</span>
+        </div>
+      </a>`
+  ).join('\n');
+
+  const liveCards = LIVE_EXAMPLES.map(
+    (ex) => `
+      <div class="card">
+        <div class="repo-top">
+          <span class="repo-name">${escapeHtml(ex.title)}</span>
+          <span class="pill pill-active">LIVE</span>
+        </div>
+        <div class="repo-role">${escapeHtml(ex.subtitle)}</div>
+        <p>${escapeHtml(ex.description)}</p>
+        <div class="card-foot">
+          <a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener">Visit site ↗</a>
+          <a href="${escapeHtml(ex.repoUrl)}" target="_blank" rel="noopener">Source repo ↗</a>
+        </div>
+      </div>`
+  ).join('\n');
+
+  const essayRows = essays
+    .map(
+      (e) => `
+      <article class="essay-row">
+        <div class="essay-meta">
+          <span>${escapeHtml(formatDate(e.date))}</span>
+          <span>·</span>
+          <span>${escapeHtml(e.readingTime)}</span>
+          <span>·</span>
+          <a href="${escapeHtml(e.mdPath)}">raw .md</a>
+        </div>
+        <h3 class="essay-title"><a href="${escapeHtml(e.urlPath)}">${escapeHtml(e.title)}</a></h3>
+        <p class="essay-summary">${escapeHtml(e.summary)}</p>
+      </article>`
+    )
+    .join('\n');
+
+  return `
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>STATIC HTML · GIT · MARKDOWN · OPEN PROTOCOLS</div>
+      <h1>${escapeHtml(SITE_TAGLINE)}</h1>
+      <p class="hero-lead">
+        Wide Open Web (WOW) is an attempt to reimagine the components of the internet that turned into mind-rotting walled gardens as open, portable utilities — something like GNU for the social web.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/manifesto/">Read the Manifesto</a>
+        <a class="btn" href="/stack/">Explore the Stack</a>
+        <a class="btn btn-ghost" href="/llms.txt">GET /llms.txt</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-label">Core Principles</p>
+          <h2>Built for agency, not engagement traps</h2>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-num">01 / DECENTRALIZATION</span>
+          <h3>No single point of enshittification</h3>
+          <p>Your writing lives in a portable git repository you own. No CEO, platform pivot, or moderation mob can erase your archive or trap your audience behind a wall.</p>
+        </div>
+        <div class="card">
+          <span class="card-num">02 / NO E-DRUGS</span>
+          <h3>Feeds that make you better, not worse</h3>
+          <p>Follow the people you actually want to read, chronologically or with open ranking software you control — not an addictive slot machine engineered to strip your attention span.</p>
+        </div>
+        <div class="card">
+          <span class="card-num">03 / STATIC &amp; OPEN</span>
+          <h3>Readable by humans and AI alike</h3>
+          <p>Clean static HTML, deep links, RSS, and raw Markdown files. Archivable by the Internet Archive and natively ingestible by AI agents. Enable open access — don't fight it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-label">Architecture</p>
+          <h2>Boring, proven primitives</h2>
+          <p class="section-sub">No blockchain required. Git gives you a distributed, versioned filesystem; Markdown and HTML keep content readable forever; DNS gives you an address you control.</p>
+        </div>
+        <a href="/stack/">Full architecture →</a>
+      </div>
+      <div class="arch-box">
+        ${ARCHITECTURE_SVG}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-label">The WOW Stack</p>
+          <h2>Modular open-source utilities</h2>
+          <p class="section-sub">Small, independent repositories under <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        ${repoCards}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-label">In the Wild</p>
+          <h2>Sites running the WOW format</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        ${liveCards}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-label">Essays &amp; Field Notes</p>
+          <h2>The thinking behind Wide Open Web</h2>
+          <p class="section-sub">Selected essays mined from <a href="https://benlackey.com" target="_blank" rel="noopener">benlackey.com</a> on walled gardens, broken protocols, and rebuilding the open web.</p>
+        </div>
+        <a href="/essays/">All essays →</a>
+      </div>
+      <div class="essay-list">
+        ${essayRows}
+      </div>
+    </div>
+  </section>
+  `;
+}
+
+function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, htmlContent }) {
+  return `
+  <section class="page-banner">
+    <div class="wrap">
+      <p class="section-label">${escapeHtml(eyebrow)}</p>
+      <h1>${escapeHtml(title)}</h1>
+      <div class="page-banner-meta">
+        ${subtitle ? `<span>${escapeHtml(subtitle)}</span>` : ''}
+        ${mdPath ? `<a href="${escapeHtml(mdPath)}">View raw Markdown (${escapeHtml(mdPath)})</a>` : ''}
+        ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">Original on benlackey.com ↗</a>` : ''}
+      </div>
+    </div>
+  </section>
+  <section class="prose-wrap">
+    <div class="wrap">
+      <article class="prose">
+        ${htmlContent}
+        ${
+          sourceUrl
+            ? `<div class="source-callout">
+                <span>Originally published on <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">benlackey.com</a>.</span>
+                <a href="${escapeHtml(mdPath)}">Download raw Markdown</a>
+              </div>`
+            : ''
+        }
+      </article>
+    </div>
+  </section>
+  `;
+}
+
+function renderEssaysIndex(essays) {
+  const rows = essays
+    .map(
+      (e) => `
+      <article class="essay-row">
+        <div class="essay-meta">
+          <span>${escapeHtml(formatDate(e.date))}</span>
+          <span>·</span>
+          <span>${escapeHtml(e.readingTime)}</span>
+          <span>·</span>
+          <a href="${escapeHtml(e.mdPath)}">raw .md</a>
+          ${e.source ? `<span>·</span><a href="${escapeHtml(e.source)}" target="_blank" rel="noopener">benlackey.com ↗</a>` : ''}
+        </div>
+        <h2 class="essay-title"><a href="${escapeHtml(e.urlPath)}">${escapeHtml(e.title)}</a></h2>
+        <p class="essay-summary">${escapeHtml(e.summary)}</p>
+      </article>`
+    )
+    .join('\n');
+
+  return `
+  <section class="page-banner">
+    <div class="wrap">
+      <p class="section-label">Essays &amp; Field Notes</p>
+      <h1>Writings on the Wide Open Web</h1>
+      <div class="page-banner-meta">
+        <span>Curated from benlackey.com</span>
+        <a href="/rss.xml">RSS Feed</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </section>
+  <section class="prose-wrap">
+    <div class="wrap">
+      <div class="essay-list">
+        ${rows}
+      </div>
+    </div>
+  </section>
+  `;
+}
+
+function buildLlmsTxt(essays) {
+  const essayLines = essays
+    .map((e) => `- [${e.title}](${SITE_URL}${e.mdPath}): ${e.summary}`)
+    .join('\n');
+
+  const repoLines = REPOS.map(
+    (r) => `- [wideopenweb/${r.name}](${r.url}): ${r.description}`
+  ).join('\n');
+
+  return `# Wide Open Web (WOW)
+
+> ${SITE_DESCRIPTION}
+
+## Core Pages (Markdown)
+- [Manifesto](${SITE_URL}/manifesto.md): Core principles (Decentralization, No E-Drugs, Static & Open), posts-as-graphs, what's still working vs. busted, and the long-term vision.
+- [The WOW Stack & Architecture](${SITE_URL}/stack.md): Overview of the wideopenweb repositories, the WOW Feed git folder convention, live examples, and roadmap.
+
+## Essays (Markdown)
+${essayLines}
+
+## Open-Source Repositories
+${repoLines}
+
+## Live Examples
+- [benlackey.com](https://benlackey.com) (source: https://github.com/benofben/benlackey)
+- [jrucs.com/feed](https://jrucs.com/feed) (source: https://github.com/jrucs/jrucs-feed)
+`;
+}
+
+function buildRss(essays) {
+  const items = essays
+    .map((e) => {
+      const pubDate = e.date ? new Date(`${e.date}T12:00:00Z`).toUTCString() : new Date().toUTCString();
+      const link = `${SITE_URL}${e.urlPath}`;
+      return `    <item>
+      <title>${escapeXml(e.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${escapeXml(pubDate)}</pubDate>
+      <description>${escapeXml(e.summary)}</description>
+    </item>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(SITE_TITLE)}</title>
+    <link>${SITE_URL}/</link>
+    <description>${escapeXml(SITE_DESCRIPTION)}</description>
+    <language>en-us</language>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+}
+
+function buildSitemap(essays) {
+  const urls = [
+    `${SITE_URL}/`,
+    `${SITE_URL}/manifesto/`,
+    `${SITE_URL}/stack/`,
+    `${SITE_URL}/essays/`,
+    ...essays.map((e) => `${SITE_URL}${e.urlPath}`),
+  ];
+
+  const entries = urls
+    .map((u) => `  <url><loc>${escapeXml(u)}</loc></url>`)
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`;
+}
+
+function main() {
+  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  ensureDir(DIST_DIR);
+
+  const essays = loadEssays();
+  const manifestoMd = fs.readFileSync(path.join(CONTENT_DIR, 'manifesto.md'), 'utf8');
+  const stackMd = fs.readFileSync(path.join(CONTENT_DIR, 'stack.md'), 'utf8');
+
+  // Assets & config
+  writeOut('styles.css', CSS);
+  writeOut('favicon.svg', FAVICON_SVG);
+  writeOut('CNAME', fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8'));
+  writeOut('.nojekyll', '');
+
+  // Raw Markdown mirrors for AI & open consumption
+  writeOut('manifesto.md', manifestoMd);
+  writeOut('stack.md', stackMd);
+  for (const e of essays) {
+    writeOut(`essays/${e.slug}.md`, e.markdown);
+  }
+
+  // Home
+  writeOut(
+    'index.html',
+    renderLayout({
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      canonicalPath: '/',
+      activeNav: 'home',
+      rawMdPath: '/llms.txt',
+      bodyHtml: renderHome(essays),
+    })
+  );
+
+  // Manifesto
+  writeOut(
+    'manifesto/index.html',
+    renderLayout({
+      title: 'Manifesto',
+      description:
+        'Why we need to drag the web back from walled gardens: decentralization, no e-drugs, static HTML & Markdown, and posts as graphs.',
+      canonicalPath: '/manifesto/',
+      activeNav: 'manifesto',
+      rawMdPath: '/manifesto.md',
+      bodyHtml: renderProsePage({
+        eyebrow: 'Manifesto',
+        title: 'The Wide Open Web Manifesto',
+        subtitle: 'Reclaiming the Bazaar from the walled gardens',
+        mdPath: '/manifesto.md',
+        htmlContent: marked.parse(stripLeadingH1(manifestoMd)),
+      }),
+    })
+  );
+
+  // Stack
+  writeOut(
+    'stack/index.html',
+    renderLayout({
+      title: 'The WOW Stack',
+      description:
+        'Modular open-source repositories under github.com/wideopenweb, the WOW Feed git folder convention, live sites, and roadmap.',
+      canonicalPath: '/stack/',
+      activeNav: 'stack',
+      rawMdPath: '/stack.md',
+      bodyHtml: renderProsePage({
+        eyebrow: 'Architecture & Repos',
+        title: 'The WOW Stack & Architecture',
+        subtitle: 'Open utilities built on git, Markdown, HTML, vCard, and DNS',
+        mdPath: '/stack.md',
+        htmlContent: marked.parse(stripLeadingH1(stackMd)),
+      }),
+    })
+  );
+
+  // Essays index
+  writeOut(
+    'essays/index.html',
+    renderLayout({
+      title: 'Essays',
+      description:
+        'Curated essays from benlackey.com on walled gardens, decentralized feeds, static sites, and rebuilding the open web.',
+      canonicalPath: '/essays/',
+      activeNav: 'essays',
+      rawMdPath: '/llms.txt',
+      bodyHtml: renderEssaysIndex(essays),
+    })
+  );
+
+  // Individual essays
+  for (const e of essays) {
+    writeOut(
+      `essays/${e.slug}/index.html`,
+      renderLayout({
+        title: e.title,
+        description: e.summary || SITE_DESCRIPTION,
+        canonicalPath: e.urlPath,
+        activeNav: 'essays',
+        rawMdPath: e.mdPath,
+        bodyHtml: renderProsePage({
+          eyebrow: 'Essay',
+          title: e.title,
+          subtitle: `${formatDate(e.date)} · ${e.readingTime}`,
+          mdPath: e.mdPath,
+          sourceUrl: e.source,
+          htmlContent: e.html,
+        }),
+      })
+    );
+  }
+
+  // 404
+  writeOut(
+    '404.html',
+    renderLayout({
+      title: 'Not Found',
+      description: 'Page not found on wideopenweb.com.',
+      canonicalPath: '/404.html',
+      activeNav: '',
+      bodyHtml: `
+        <section class="page-banner">
+          <div class="wrap">
+            <p class="section-label">404</p>
+            <h1>Page not found</h1>
+            <p class="hero-lead">No walled garden here — just a missing URL. Head back to the <a href="/">home page</a>, read the <a href="/manifesto/">manifesto</a>, or check <a href="/llms.txt">/llms.txt</a>.</p>
+          </div>
+        </section>`,
+    })
+  );
+
+  // Machine-readable feeds & maps
+  writeOut('llms.txt', buildLlmsTxt(essays));
+  writeOut('rss.xml', buildRss(essays));
+  writeOut('sitemap.xml', buildSitemap(essays));
+
+  console.log(`Built wideopenweb.com: ${essays.length} essays, 4 core pages, llms.txt, rss.xml, sitemap.xml`);
+}
+
+main();
