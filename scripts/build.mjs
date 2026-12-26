@@ -3,6 +3,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const ASSETS_DIR = path.join(ROOT, 'assets');
 const CONTENT_DIR = path.join(ROOT, 'content');
 const ESSAYS_DIR = path.join(CONTENT_DIR, 'essays');
 const DIST_DIR = path.join(ROOT, 'dist');
@@ -322,9 +323,33 @@ a:hover {
 .brand:hover { text-decoration: none; }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   display: block;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+}
+
+.hero-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.hero-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+.hero-brand-row .eyebrow {
+  margin-bottom: 0;
 }
 
 .brand-tag {
@@ -961,7 +986,8 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/jpeg" href="/logo.jpg">
+  <link rel="apple-touch-icon" href="/logo.jpg">
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(SITE_TITLE)} RSS" href="/rss.xml">
   ${rawMdPath ? `<link rel="alternate" type="text/markdown" title="Markdown source" href="${escapeHtml(rawMdPath)}">` : ''}
   <meta property="og:type" content="website">
@@ -969,9 +995,11 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta property="og:site_name" content="${escapeHtml(SITE_TITLE)}">
+  <meta property="og:image" content="${SITE_URL}/logo.jpg">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${escapeHtml(fullTitle)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${SITE_URL}/logo.jpg">
   <link rel="stylesheet" href="/styles.css">
   ${THEME_SCRIPT}
 </head>
@@ -979,7 +1007,7 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/">
-        <img src="/favicon.svg" alt="" class="brand-mark" width="28" height="28">
+        <img src="/logo.jpg" alt="Wide Open Web smiley logo" class="brand-mark" width="32" height="32">
         <span>Wide Open Web</span>
         <span class="brand-tag">WOW</span>
       </a>
@@ -1100,7 +1128,10 @@ function renderHome(essays) {
   return `
   <section class="hero">
     <div class="wrap hero-inner">
-      <div class="eyebrow"><span class="eyebrow-dot"></span>STATIC HTML · GIT · MARKDOWN · OPEN PROTOCOLS</div>
+      <div class="hero-brand-row">
+        <img src="/logo.jpg" alt="Wide Open Web smiley logo" class="hero-logo" width="56" height="56">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>STATIC HTML · GIT · MARKDOWN · OPEN PROTOCOLS</div>
+      </div>
       <h1>${escapeHtml(SITE_TAGLINE)}</h1>
       <p class="hero-lead">
         Wide Open Web (WOW) is an attempt to reimagine the components of the internet that turned into mind-rotting walled gardens as open, portable utilities — something like GNU for the social web.
@@ -1364,7 +1395,7 @@ function main() {
 
   // Assets & config
   writeOut('styles.css', CSS);
-  writeOut('favicon.svg', FAVICON_SVG);
+  fs.copyFileSync(path.join(ASSETS_DIR, 'logo.jpg'), path.join(DIST_DIR, 'logo.jpg'));
   writeOut('CNAME', fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8'));
   writeOut('.nojekyll', '');
 
