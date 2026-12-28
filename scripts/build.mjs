@@ -272,6 +272,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 a {
@@ -307,7 +308,8 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 64px;
+  min-height: 64px;
+  padding: 10px 0;
 }
 
 .brand {
@@ -446,6 +448,7 @@ main { flex: 1; }
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
+  flex-shrink: 0;
 }
 
 .hero h1 {
@@ -619,7 +622,8 @@ main { flex: 1; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .repo-name {
@@ -627,6 +631,7 @@ main { flex: 1; }
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .pill {
@@ -877,6 +882,11 @@ main { flex: 1; }
   padding: 2px 6px;
   border-radius: 6px;
   border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.prose a {
+  overflow-wrap: anywhere;
 }
 
 .prose pre {
@@ -885,6 +895,8 @@ main { flex: 1; }
   border-radius: 12px;
   padding: 16px 18px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
   margin: 1.4em 0;
 }
 
@@ -946,6 +958,192 @@ main { flex: 1; }
 
 .footer-links a:hover {
   color: var(--accent);
+}
+
+/* Mobile Architecture Flow (shown on narrow screens instead of wide SVG) */
+.arch-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arch-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-step-accent {
+  border-color: var(--accent);
+}
+
+.arch-step-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+
+.arch-step-code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.arch-arrow {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.arch-consumers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.arch-consumer {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.arch-consumer strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.arch-consumer span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Mobile responsive rules */
+@media (max-width: 720px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 0 12px;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav a,
+  .theme-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+  }
+
+  .arch-box {
+    display: none;
+  }
+
+  .arch-mobile {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 18px;
+  }
+
+  .hero {
+    padding: 40px 0 36px;
+  }
+
+  .hero-brand-row {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .hero-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    line-height: 1.35;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.95rem, 8.5vw, 2.5rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-lead {
+    font-size: 1.02rem;
+    margin-bottom: 24px;
+  }
+
+  .cta-row {
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 15px;
+    font-size: 0.92rem;
+    min-height: 44px;
+  }
+
+  .section {
+    padding: 44px 0;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .essay-row {
+    padding: 16px 18px;
+  }
+
+  .page-banner {
+    padding: 36px 0 28px;
+  }
+
+  .prose-wrap {
+    padding: 32px 0 56px;
+  }
+
+  .prose {
+    font-size: 1rem;
+  }
+
+  .site-footer {
+    padding: 28px 0 40px;
+  }
+
+  .footer-links {
+    gap: 12px 16px;
+  }
 }
 `;
 
@@ -1184,6 +1382,39 @@ function renderHome(essays) {
       </div>
       <div class="arch-box">
         ${ARCHITECTURE_SVG}
+      </div>
+      <div class="arch-mobile" aria-label="Wide Open Web architecture flow">
+        <div class="arch-step">
+          <span class="card-num">01 / AUTHORING</span>
+          <h3 class="arch-step-title">Portable Git Repo</h3>
+          <div class="arch-step-code">posts/261124 - WOW/README.md + photos.jpeg</div>
+          <p class="essay-summary">Versioned · Forkable · Yours</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">↓</div>
+        <div class="arch-step arch-step-accent">
+          <span class="card-num">02 / STATIC BUILD</span>
+          <h3 class="arch-step-title">Zero-Lock-In Output</h3>
+          <div class="arch-step-code">index.html · raw .md · /llms.txt · rss.xml · vCard</div>
+          <p class="essay-summary">GitHub Pages · Any Host · Device</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">↓</div>
+        <div class="arch-step">
+          <span class="card-num">03 / OPEN CONSUMPTION</span>
+          <div class="arch-consumers">
+            <div class="arch-consumer">
+              <strong>Humans &amp; Open Readers</strong>
+              <span>Chronological feeds, zero e-drugs</span>
+            </div>
+            <div class="arch-consumer">
+              <strong>AI Agents &amp; Archivers</strong>
+              <span>Clean HTML, Markdown &amp; llms.txt</span>
+            </div>
+            <div class="arch-consumer">
+              <strong>Cross-Instance Reply Graph</strong>
+              <span>Posts &amp; replies as linked nodes</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
