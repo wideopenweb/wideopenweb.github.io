@@ -1325,7 +1325,7 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
         ${navItem('/manifesto/', 'Manifesto', 'manifesto')}
         ${navItem('/stack/', 'Stack', 'stack')}
         ${navItem('/spec/', 'Spec', 'spec')}
-        ${navItem('/essays/', 'Essays', 'essays')}
+        ${navItem('/feed/', 'Feed', 'feed')}
         <a href="${GITHUB_ORG}" target="_blank" rel="noopener">GitHub ↗</a>
         <a href="/llms.txt" class="nav-mono">llms.txt</a>
         <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle light or dark theme">◐</button>
@@ -1429,10 +1429,10 @@ async function loadFeedPosts() {
       readingTime: estimateReadingTime(bodyWithoutH1 || summary),
       markdown: sourceMd,
       html,
-      feedAnchor: `/essays/#${slug}`,
-      urlPath: `/essays/${slug}/`,
-      canonicalUrl: ref || `${SITE_URL}/essays/${slug}/`,
-      mdPath: refRaw || `/essays/${slug}.md`,
+      feedAnchor: `/feed/#${slug}`,
+      urlPath: `/feed/${slug}/`,
+      canonicalUrl: ref || `${SITE_URL}/feed/${slug}/`,
+      mdPath: refRaw || `/feed/${slug}.md`,
     });
   }
 
@@ -1617,11 +1617,11 @@ function renderHome(essays) {
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="section-label">Essays &amp; Field Notes</p>
+          <p class="section-label">WOW Feed</p>
           <h2>The thinking behind Wide Open Web</h2>
-          <p class="section-sub">Selected essays mined from <a href="https://benlackey.com" target="_blank" rel="noopener">benlackey.com</a> on walled gardens, broken protocols, and rebuilding the open web.</p>
+          <p class="section-sub">A scrollable WOW feed hydrated from lightweight references to canonical posts on <a href="https://benlackey.com" target="_blank" rel="noopener">benlackey.com</a>.</p>
         </div>
-        <a href="/essays/">All essays →</a>
+        <a href="/feed/">Open feed →</a>
       </div>
       <div class="essay-list">
         ${essayRows}
@@ -1705,7 +1705,7 @@ function renderEssaysIndex(posts) {
       <h1>Wide Open Web Feed</h1>
       <div class="page-banner-meta">
         <span>Scrollable feed hydrated from lightweight <code>posts/</code> references to canonical WOW posts</span>
-        <a href="/essays/feed.json">feed.json</a>
+        <a href="/feed/feed.json">feed.json</a>
         <a href="/rss.xml">rss.xml</a>
         <a href="https://github.com/wideopenweb/wideopenweb.github.io/tree/main/posts" target="_blank" rel="noopener">posts/ on GitHub ↗</a>
       </div>
@@ -1726,8 +1726,8 @@ function buildJsonFeed(posts) {
     {
       version: 'https://jsonfeed.org/version/1.1',
       title: `${SITE_TITLE} — Feed`,
-      home_page_url: `${SITE_URL}/essays/`,
-      feed_url: `${SITE_URL}/essays/feed.json`,
+      home_page_url: `${SITE_URL}/feed/`,
+      feed_url: `${SITE_URL}/feed/feed.json`,
       description: SITE_DESCRIPTION,
       items: posts.map((p) => ({
         id: p.canonicalUrl,
@@ -1819,7 +1819,7 @@ function buildSitemap(essays) {
     `${SITE_URL}/manifesto/`,
     `${SITE_URL}/stack/`,
     `${SITE_URL}/spec/`,
-    `${SITE_URL}/essays/`,
+    `${SITE_URL}/feed/`,
     ...essays.map((e) => `${SITE_URL}${e.urlPath}`),
   ];
 
@@ -1855,7 +1855,7 @@ async function main() {
   writeOut('spec.md', specMd);
   for (const e of essays) {
     if (!e.isRef) {
-      writeOut(`essays/${e.slug}.md`, e.markdown);
+      writeOut(`feed/${e.slug}.md`, e.markdown);
     }
   }
 
@@ -1932,33 +1932,39 @@ async function main() {
     })
   );
 
-  // Essays index
+  // Feed index (/feed/)
   writeOut(
-    'essays/index.html',
+    'feed/index.html',
     renderLayout({
-      title: 'Essays',
+      title: 'Feed',
       description:
-        'Curated essays from benlackey.com on walled gardens, decentralized feeds, static sites, and rebuilding the open web.',
-      canonicalPath: '/essays/',
-      activeNav: 'essays',
+        'Scrollable Wide Open Web feed hydrated from lightweight references to canonical posts on benlackey.com.',
+      canonicalPath: '/feed/',
+      activeNav: 'feed',
       rawMdPath: '/llms.txt',
       bodyHtml: renderEssaysIndex(essays),
     })
   );
 
+  // Redirect legacy /essays/ path to /feed/
+  writeOut(
+    'essays/index.html',
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/feed/"><link rel="canonical" href="${SITE_URL}/feed/"><title>Redirecting to /feed/</title></head><body><p>Moved to <a href="/feed/">/feed/</a>.</p></body></html>`
+  );
+
   // Individual post permalinks (with canonical pointing to ref when linked)
   for (const e of essays) {
     writeOut(
-      `essays/${e.slug}/index.html`,
+      `feed/${e.slug}/index.html`,
       renderLayout({
         title: e.title,
         description: e.summary || SITE_DESCRIPTION,
         canonicalPath: e.urlPath,
         canonicalUrlOverride: e.canonicalUrl,
-        activeNav: 'essays',
+        activeNav: 'feed',
         rawMdPath: e.refRaw || e.mdPath,
         bodyHtml: renderProsePage({
-          eyebrow: e.isRef ? `Linked from ${e.refSite}` : 'Essay',
+          eyebrow: e.isRef ? `Linked from ${e.refSite}` : 'Post',
           title: e.title,
           subtitle: `${formatDate(e.date)} · ${e.readingTime}`,
           mdPath: e.refRaw || e.mdPath,
@@ -1989,7 +1995,7 @@ async function main() {
   );
 
   // Machine-readable feeds & maps
-  writeOut('essays/feed.json', buildJsonFeed(essays));
+  writeOut('feed/feed.json', buildJsonFeed(essays));
   writeOut('llms.txt', buildLlmsTxt(essays));
   writeOut('rss.xml', buildRss(essays));
   writeOut('sitemap.xml', buildSitemap(essays));

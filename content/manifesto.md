@@ -70,4 +70,4 @@ Start practical, grow distributed:
 3. **Reader & Graph Layer:** Subscribe to friends' feeds chronologically or with your own open ranking rules, and link replies across domains.
 4. **Edge & Device Hosting:** Ultimately, mobile apps and personal devices serve your website, feed, and identity directly from hardware you own — returning the internet to a network of peers.
 
-*Synthesized from [Fixing the Interweb Tubes](/essays/#251127-fixing-the-interweb-tubes), [Fixing the Internet, Part 2](/essays/#251128-fixing-the-internet-part-2), and [Decentralization, E-Drugs, and the Static Web](/essays/#261124-wow) on [benlackey.com](https://benlackey.com).*
+*Synthesized from [Fixing the Interweb Tubes](/feed/#251127-fixing-the-interweb-tubes), [Fixing the Internet, Part 2](/feed/#251128-fixing-the-internet-part-2), and [Decentralization, E-Drugs, and the Static Web](/feed/#261124-wow) on [benlackey.com](https://benlackey.com).*

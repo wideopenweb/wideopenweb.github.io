@@ -13,6 +13,7 @@ Wide Open Web is organized as a modular collection of small, open-source reposit
 - **Live examples:**
   - [benlackey.com](https://benlackey.com) ([source repo](https://github.com/benofben/benlackey))
   - [jrucs.com/feed](https://jrucs.com/feed) ([source repo](https://github.com/jrucs/jrucs-feed))
+  - [wideopenweb.com/feed](https://wideopenweb.com/feed/) ([source repo](https://github.com/wideopenweb/wideopenweb.github.io/tree/main/posts))
 
 ### 2. `wideopenweb/feed-ios` — Mobile Writer, Reader & Future Node
 - **Repository:** [github.com/wideopenweb/feed-ios](https://github.com/wideopenweb/feed-ios)
