@@ -1212,6 +1212,7 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
       <nav class="nav" aria-label="Primary">
         ${navItem('/manifesto/', 'Manifesto', 'manifesto')}
         ${navItem('/stack/', 'Stack', 'stack')}
+        ${navItem('/spec/', 'Spec', 'spec')}
         ${navItem('/essays/', 'Essays', 'essays')}
         <a href="${GITHUB_ORG}" target="_blank" rel="noopener">GitHub ↗</a>
         <a href="/llms.txt" class="nav-mono">llms.txt</a>
@@ -1232,6 +1233,7 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
       <div class="footer-links">
         <a href="/manifesto.md">manifesto.md</a>
         <a href="/stack.md">stack.md</a>
+        <a href="/spec.md">spec.md</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="/rss.xml">rss.xml</a>
         <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>
@@ -1554,6 +1556,7 @@ function buildLlmsTxt(essays) {
 ## Core Pages (Markdown)
 - [Manifesto](${SITE_URL}/manifesto.md): Core principles (Decentralization, No E-Drugs, Static & Open), posts-as-graphs, what's still working vs. busted, and the long-term vision.
 - [The WOW Stack & Architecture](${SITE_URL}/stack.md): Overview of the wideopenweb repositories, the WOW Feed git folder convention, live examples, and roadmap.
+- [Draft Spec: Nodes, Replies, Custody & Auth](${SITE_URL}/spec.md): Unified post/comment node format, custodial-by-default/sovereign-on-opt-in replies, and WOWA stateless multi-provider auth.
 
 ## Essays (Markdown)
 ${essayLines}
@@ -1601,6 +1604,7 @@ function buildSitemap(essays) {
     `${SITE_URL}/`,
     `${SITE_URL}/manifesto/`,
     `${SITE_URL}/stack/`,
+    `${SITE_URL}/spec/`,
     `${SITE_URL}/essays/`,
     ...essays.map((e) => `${SITE_URL}${e.urlPath}`),
   ];
@@ -1623,6 +1627,7 @@ function main() {
   const essays = loadEssays();
   const manifestoMd = fs.readFileSync(path.join(CONTENT_DIR, 'manifesto.md'), 'utf8');
   const stackMd = fs.readFileSync(path.join(CONTENT_DIR, 'stack.md'), 'utf8');
+  const specMd = fs.readFileSync(path.join(CONTENT_DIR, 'spec.md'), 'utf8');
 
   // Assets & config
   writeOut('styles.css', CSS);
@@ -1633,6 +1638,7 @@ function main() {
   // Raw Markdown mirrors for AI & open consumption
   writeOut('manifesto.md', manifestoMd);
   writeOut('stack.md', stackMd);
+  writeOut('spec.md', specMd);
   for (const e of essays) {
     writeOut(`essays/${e.slug}.md`, e.markdown);
   }
@@ -1686,6 +1692,26 @@ function main() {
         subtitle: 'Open utilities built on git, Markdown, HTML, vCard, and DNS',
         mdPath: '/stack.md',
         htmlContent: marked.parse(stripLeadingH1(stackMd)),
+      }),
+    })
+  );
+
+  // Spec
+  writeOut(
+    'spec/index.html',
+    renderLayout({
+      title: 'Draft Spec',
+      description:
+        'Working specification for Wide Open Web: unified post/comment nodes, custodial-to-sovereign replies, and WOWA stateless multi-provider auth.',
+      canonicalPath: '/spec/',
+      activeNav: 'spec',
+      rawMdPath: '/spec.md',
+      bodyHtml: renderProsePage({
+        eyebrow: 'Draft Spec',
+        title: 'Nodes, Replies, Custody & Auth',
+        subtitle: 'Working protocol notes — git-native, static-first, host-independent',
+        mdPath: '/spec.md',
+        htmlContent: marked.parse(stripLeadingH1(specMd)),
       }),
     })
   );
