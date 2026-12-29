@@ -59,3 +59,41 @@ Unlike centralized auth SaaS (Okta/Auth0) that owns the user directory, **WOWA t
   1. **Phase 1 (Zero friction, clean OIDC/OAuth):** GitHub, Google, Microsoft, and Email Magic Links.
   2. **Phase 2 (Graduated sovereignty):** Domain-based login (IndieAuth / DNS TXT / vCard proof) for WOW repo owners.
   3. **Phase 3 (Walled-garden bridge):** Facebook Login (heavier Meta App Review / Business Verification overhead, kept cleanly behind the same broker interface).
+
+---
+
+## 4. Portable Identity (`identity/README.md`)
+
+A WOW site defines its author's public identity in a single human-readable file, `identity/README.md` (alongside an optional avatar image), using the same HTML-comment metadata convention as posts and replies:
+
+```markdown
+<!-- name: Ben Lackey -->
+<!-- id: https://benlackey.com -->
+<!-- email: ben@example.com -->
+<!-- proof: github:benofben -->
+<!-- key: ssh-ed25519 AAAA... -->
+
+# benlackey
+
+![](benlackey.jpg)
+
+Short bio paragraph...
+
+* [Website](https://benlackey.com)
+* [GitHub](https://github.com/benofben)
+```
+
+### Metadata Fields
+- **`name`** *(recommended)* — Human display name.
+- **`id`** *(recommended)* — Canonical identity URL (defaults to the site's origin).
+- **`email`** *(optional)* — Public contact email address.
+- **`proof`** *(optional, repeatable)* — Explicit provider handle (`github:benofben`, `google:...`) used by WOWA and `wow claim` to unambiguously match signed OAuth attestations to this domain.
+- **`key`** *(optional, repeatable)* — Public cryptographic key (e.g., Ed25519 / ES256 JWK or SSH/PGP public key) for domain-independent signing of posts, replies, and identity claims.
+
+### Published Machine-Readable Outputs
+Rather than asking authors to maintain duplicate config files by hand, a WOW static build compiles `identity/README.md` into standard discovery endpoints:
+
+1. **HTML `rel="me"` Links** — `<link rel="me" href="..." />` in `<head>` and `rel="me"` on rendered profile links, enabling bidirectional verification with IndieAuth, Mastodon, and WOWA Phase 2 domain login.
+2. **vCard 4.0 (`/identity.vcf`)** — Standard RFC 6350 contact card (`FN`, `N`, `NICKNAME`, `URL`, `PHOTO`, `NOTE`, plus optional `EMAIL`, `KEY`, and social profiles) so any phone or address book can import the profile natively.
+3. **JSON Discovery (`/.well-known/wow-identity.json`)** — Normalized JSON document exposing `id`, `name`, `handle`, `bio`, `avatar`, `links`, `proofs`, `keys`, and `vcard` for WOWA brokers, feed readers, and `wow claim`.
+4. **Raw Markdown (`/identity/README.md`)** — Served verbatim alongside the compiled artifacts for humans and LLMs.
