@@ -62,6 +62,25 @@ Unlike centralized auth SaaS (Okta/Auth0) that owns the user directory, **WOWA t
 
 ---
 
+## 4. Reference Nodes & Curated Feeds (`ref` / `ref-raw`)
+
+A WOW feed does not need to duplicate prose from another author's repo to include it in a scrollable stream. Instead, a post folder under `posts/YYMMDD - Title/README.md` can be a lightweight **Reference Node**:
+
+```markdown
+<!-- title: Decentralization, E-Drugs, and the Static Web -->
+<!-- date: 2026-11-24 -->
+<!-- ref: https://benlackey.com/posts/261124-wow/ -->
+<!-- ref-raw: https://raw.githubusercontent.com/benofben/benlackey/master/posts/261124%20-%20WOW/README.md -->
+<!-- ref-author: Ben Lackey -->
+<!-- ref-site: benlackey.com -->
+```
+
+- **Zero duplicated prose in git:** The repo stores only the pointer edge (`ref` + `ref-raw`), just like a graph relationship (`[:REFERENCES]`).
+- **Scrollable reader experience:** At static build time, the feed generator hydrates the latest Markdown from `ref-raw` (rewriting relative image paths to the source repo) so readers can scroll the entire feed seamlessly.
+- **Authoritative provenance:** Every rendered item credits the origin site, sets `<link rel="canonical">` to `ref`, and links directly to the canonical post and raw source Markdown. Original posts and reference posts live side-by-side in the same `posts/` directory.
+
+---
+
 ## 4. Portable Identity (`identity/README.md`)
 
 A WOW site defines its author's public identity in a single human-readable file, `identity/README.md` (alongside an optional avatar image), using the same HTML-comment metadata convention as posts and replies:

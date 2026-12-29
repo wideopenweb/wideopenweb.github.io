@@ -5,7 +5,7 @@ import { marked } from 'marked';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS_DIR = path.join(ROOT, 'assets');
 const CONTENT_DIR = path.join(ROOT, 'content');
-const ESSAYS_DIR = path.join(CONTENT_DIR, 'essays');
+const POSTS_DIR = path.join(ROOT, 'posts');
 const DIST_DIR = path.join(ROOT, 'dist');
 
 const SITE_URL = 'https://wideopenweb.com';
@@ -47,7 +47,7 @@ function parseMeta(raw) {
   const lines = raw.split('\n');
   let bodyStart = 0;
   for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^<!--\s*(\w+)\s*:\s*(.+?)\s*-->$/);
+    const m = lines[i].match(/^<!--\s*([\w-]+)\s*:\s*(.+?)\s*-->$/);
     if (m) {
       meta[m[1].toLowerCase()] = m[2].trim();
       bodyStart = i + 1;
@@ -59,6 +59,28 @@ function parseMeta(raw) {
   }
   const body = lines.slice(bodyStart).join('\n').trim() + '\n';
   return { meta, body };
+}
+
+function slugifyFolder(folder) {
+  return folder
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function rewriteRelativeAssets(md, rawBaseUrl) {
+  if (!rawBaseUrl) return md;
+  const base = rawBaseUrl.endsWith('/') ? rawBaseUrl : `${rawBaseUrl}/`;
+  // Rewrite HTML img src="relative" and Markdown ![](relative)
+  return md
+    .replace(
+      /(<img\b[^>]*?\bsrc=["'])(?!https?:\/\/|\/|data:)([^"']+)(["'])/gi,
+      (_, p1, src, p3) => `${p1}${base}${encodeURI(src)}${p3}`
+    )
+    .replace(
+      /(!\[[^\]]*\]\()(?!https?:\/\/|\/|data:)([^)\s]+)(\))/g,
+      (_, p1, src, p3) => `${p1}${base}${encodeURI(src)}${p3}`
+    );
 }
 
 function stripLeadingH1(md) {
@@ -790,6 +812,96 @@ main { flex: 1; }
   font-size: 0.96rem;
 }
 
+/* Scrollable WOW Feed (/essays/) */
+.feed-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: var(--prose-w);
+}
+
+.feed-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 30px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 84px;
+}
+
+.feed-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.feed-provenance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.feed-card-title {
+  margin: 0 0 18px;
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.feed-card-title a {
+  color: var(--text);
+}
+
+.feed-card-title a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.feed-body.prose {
+  max-width: none;
+  font-size: 1.01rem;
+  line-height: 1.72;
+}
+
+.feed-body.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.feed-card-foot {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.feed-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .feed-card {
+    padding: 20px 18px;
+  }
+}
+
 /* Prose / Article pages */
 .page-banner {
   padding: 52px 0 36px;
@@ -1166,9 +1278,9 @@ document.addEventListener('click', function(e) {
 });
 </script>`;
 
-function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath, bodyHtml }) {
+function renderLayout({ title, description, canonicalPath, canonicalUrlOverride, activeNav, rawMdPath, bodyHtml }) {
   const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE}`;
-  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+  const canonicalUrl = canonicalUrlOverride || `${SITE_URL}${canonicalPath}`;
 
   const navItem = (href, label, key, extraClass = '') => {
     const current = activeNav === key ? ' aria-current="page"' : '';
@@ -1246,34 +1358,86 @@ function renderLayout({ title, description, canonicalPath, activeNav, rawMdPath,
 `;
 }
 
-function loadEssays() {
-  const files = fs.readdirSync(ESSAYS_DIR).filter((f) => f.endsWith('.md'));
-  const essays = files.map((file) => {
-    const slug = file.replace(/\.md$/, '');
-    const raw = fs.readFileSync(path.join(ESSAYS_DIR, file), 'utf8');
-    const { meta, body } = parseMeta(raw);
-    const title = meta.title || slug;
+async function hydrateRefMarkdown(folder, refRaw) {
+  if (refRaw) {
+    try {
+      const res = await fetch(refRaw, { headers: { 'User-Agent': 'wideopenweb-static-build' } });
+      if (res.ok) return await res.text();
+    } catch {
+      // Fall through to local sibling repo fallback for offline builds
+    }
+  }
+  const siblingPath = path.resolve(ROOT, '..', 'benlackey', 'posts', folder, 'README.md');
+  if (fs.existsSync(siblingPath)) {
+    return fs.readFileSync(siblingPath, 'utf8');
+  }
+  return null;
+}
+
+async function loadFeedPosts() {
+  if (!fs.existsSync(POSTS_DIR)) return [];
+  const entries = fs
+    .readdirSync(POSTS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory());
+
+  const posts = [];
+  for (const dir of entries) {
+    const folder = dir.name;
+    const readmePath = path.join(POSTS_DIR, folder, 'README.md');
+    if (!fs.existsSync(readmePath)) continue;
+
+    const stubRaw = fs.readFileSync(readmePath, 'utf8');
+    const { meta, body: stubBody } = parseMeta(stubRaw);
+    const slug = slugifyFolder(folder);
+    const ref = meta.ref || '';
+    const refRaw = meta['ref-raw'] || '';
+    const refSite = meta['ref-site'] || (ref ? new URL(ref).hostname : '');
+    const refAuthor = meta['ref-author'] || '';
+
+    let sourceMd = stubBody.trim();
+    if (refRaw) {
+      const fetched = await hydrateRefMarkdown(folder, refRaw);
+      if (fetched) {
+        const parsedFetched = parseMeta(fetched);
+        const rawBase = refRaw.slice(0, refRaw.lastIndexOf('/'));
+        sourceMd = rewriteRelativeAssets(parsedFetched.body, rawBase);
+      }
+    }
+
+    const titleMatch = sourceMd.match(/^#\s+(.+)$/m);
+    const title = meta.title || (titleMatch ? titleMatch[1].trim() : folder);
     const date = meta.date || '';
     const summary = meta.summary || '';
-    const source = meta.source || '';
-    const bodyWithoutH1 = stripLeadingH1(body);
-    const html = marked.parse(bodyWithoutH1);
-    return {
+    const bodyWithoutH1 = stripLeadingH1(sourceMd).trim();
+    const html = bodyWithoutH1
+      ? marked.parse(bodyWithoutH1)
+      : summary
+        ? `<p>${escapeHtml(summary)}</p>`
+        : '';
+
+    posts.push({
+      folder,
       slug,
       title,
       date,
       summary,
-      source,
-      readingTime: estimateReadingTime(bodyWithoutH1),
-      markdown: body,
+      ref,
+      refRaw,
+      refSite,
+      refAuthor,
+      isRef: Boolean(ref),
+      readingTime: estimateReadingTime(bodyWithoutH1 || summary),
+      markdown: sourceMd,
       html,
+      feedAnchor: `/essays/#${slug}`,
       urlPath: `/essays/${slug}/`,
-      mdPath: `/essays/${slug}.md`,
-    };
-  });
+      canonicalUrl: ref || `${SITE_URL}/essays/${slug}/`,
+      mdPath: refRaw || `/essays/${slug}.md`,
+    });
+  }
 
-  essays.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return essays;
+  posts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  return posts;
 }
 
 function renderHome(essays) {
@@ -1316,10 +1480,9 @@ function renderHome(essays) {
           <span>${escapeHtml(formatDate(e.date))}</span>
           <span>·</span>
           <span>${escapeHtml(e.readingTime)}</span>
-          <span>·</span>
-          <a href="${escapeHtml(e.mdPath)}">raw .md</a>
+          ${e.isRef ? `<span>·</span><a href="${escapeHtml(e.ref)}" target="_blank" rel="noopener">${escapeHtml(e.refSite)} ↗</a>` : ''}
         </div>
-        <h3 class="essay-title"><a href="${escapeHtml(e.urlPath)}">${escapeHtml(e.title)}</a></h3>
+        <h3 class="essay-title"><a href="${escapeHtml(e.feedAnchor)}">${escapeHtml(e.title)}</a></h3>
         <p class="essay-summary">${escapeHtml(e.summary)}</p>
       </article>`
     )
@@ -1499,50 +1662,101 @@ function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, htmlCont
   `;
 }
 
-function renderEssaysIndex(essays) {
-  const rows = essays
-    .map(
-      (e) => `
-      <article class="essay-row">
-        <div class="essay-meta">
-          <span>${escapeHtml(formatDate(e.date))}</span>
-          <span>·</span>
-          <span>${escapeHtml(e.readingTime)}</span>
-          <span>·</span>
-          <a href="${escapeHtml(e.mdPath)}">raw .md</a>
-          ${e.source ? `<span>·</span><a href="${escapeHtml(e.source)}" target="_blank" rel="noopener">benlackey.com ↗</a>` : ''}
+function renderEssaysIndex(posts) {
+  const cards = posts
+    .map((p) => {
+      const titleHref = p.isRef ? p.ref : p.urlPath;
+      const titleAttrs = p.isRef ? ' target="_blank" rel="noopener"' : '';
+      const badge = p.isRef
+        ? `<span class="pill pill-active">LINKED · ${escapeHtml(p.refSite)}</span>`
+        : `<span class="pill">ORIGINAL</span>`;
+
+      return `
+      <article class="feed-card" id="${escapeHtml(p.slug)}">
+        <div class="feed-card-head">
+          <div class="feed-provenance">
+            ${badge}
+            ${p.refAuthor ? `<span>${escapeHtml(p.refAuthor)}</span><span>·</span>` : ''}
+            <span>${escapeHtml(formatDate(p.date))}</span>
+            <span>·</span>
+            <span>${escapeHtml(p.readingTime)}</span>
+          </div>
+          <a href="#${escapeHtml(p.slug)}">#${escapeHtml(p.slug)}</a>
         </div>
-        <h2 class="essay-title"><a href="${escapeHtml(e.urlPath)}">${escapeHtml(e.title)}</a></h2>
-        <p class="essay-summary">${escapeHtml(e.summary)}</p>
-      </article>`
-    )
+        <h2 class="feed-card-title"><a href="${escapeHtml(titleHref)}"${titleAttrs}>${escapeHtml(p.title)}</a></h2>
+        <div class="feed-body prose">
+          ${p.html}
+        </div>
+        <div class="feed-card-foot">
+          <span>${p.isRef ? `Canonical post lives on ${escapeHtml(p.refSite)}` : 'Published on wideopenweb.com'}</span>
+          <div class="feed-card-links">
+            ${p.isRef ? `<a href="${escapeHtml(p.ref)}" target="_blank" rel="noopener">Canonical post ↗</a>` : ''}
+            ${p.refRaw ? `<a href="${escapeHtml(p.refRaw)}" target="_blank" rel="noopener">Source .md ↗</a>` : `<a href="${escapeHtml(p.mdPath)}">Raw .md</a>`}
+          </div>
+        </div>
+      </article>`;
+    })
     .join('\n');
 
   return `
   <section class="page-banner">
     <div class="wrap">
-      <p class="section-label">Essays &amp; Field Notes</p>
-      <h1>Writings on the Wide Open Web</h1>
+      <p class="section-label">WOW Feed · Curated Stream</p>
+      <h1>Wide Open Web Feed</h1>
       <div class="page-banner-meta">
-        <span>Curated from benlackey.com</span>
-        <a href="/rss.xml">RSS Feed</a>
-        <a href="/llms.txt">llms.txt</a>
+        <span>Scrollable feed hydrated from lightweight <code>posts/</code> references to canonical WOW posts</span>
+        <a href="/essays/feed.json">feed.json</a>
+        <a href="/rss.xml">rss.xml</a>
+        <a href="https://github.com/wideopenweb/wideopenweb.github.io/tree/main/posts" target="_blank" rel="noopener">posts/ on GitHub ↗</a>
       </div>
     </div>
   </section>
   <section class="prose-wrap">
     <div class="wrap">
-      <div class="essay-list">
-        ${rows}
+      <div class="feed-stream">
+        ${cards}
       </div>
     </div>
   </section>
   `;
 }
 
+function buildJsonFeed(posts) {
+  return JSON.stringify(
+    {
+      version: 'https://jsonfeed.org/version/1.1',
+      title: `${SITE_TITLE} — Feed`,
+      home_page_url: `${SITE_URL}/essays/`,
+      feed_url: `${SITE_URL}/essays/feed.json`,
+      description: SITE_DESCRIPTION,
+      items: posts.map((p) => ({
+        id: p.canonicalUrl,
+        url: p.canonicalUrl,
+        title: p.title,
+        summary: p.summary,
+        date_published: p.date ? `${p.date}T12:00:00Z` : undefined,
+        authors: p.refAuthor ? [{ name: p.refAuthor, url: p.refSite ? `https://${p.refSite}` : undefined }] : undefined,
+        _wow: {
+          type: p.isRef ? 'reference' : 'original',
+          ref: p.ref || null,
+          ref_raw: p.refRaw || null,
+          ref_site: p.refSite || null,
+          feed_anchor: `${SITE_URL}${p.feedAnchor}`,
+        },
+      })),
+    },
+    null,
+    2
+  );
+}
+
 function buildLlmsTxt(essays) {
   const essayLines = essays
-    .map((e) => `- [${e.title}](${SITE_URL}${e.mdPath}): ${e.summary}`)
+    .map((e) => {
+      const target = e.refRaw || `${SITE_URL}${e.mdPath}`;
+      const originNote = e.isRef ? ` (canonical: ${e.ref})` : '';
+      return `- [${e.title}](${target}): ${e.summary}${originNote}`;
+    })
     .join('\n');
 
   const repoLines = REPOS.map(
@@ -1574,7 +1788,7 @@ function buildRss(essays) {
   const items = essays
     .map((e) => {
       const pubDate = e.date ? new Date(`${e.date}T12:00:00Z`).toUTCString() : new Date().toUTCString();
-      const link = `${SITE_URL}${e.urlPath}`;
+      const link = e.canonicalUrl;
       return `    <item>
       <title>${escapeXml(e.title)}</title>
       <link>${escapeXml(link)}</link>
@@ -1620,11 +1834,11 @@ ${entries}
 `;
 }
 
-function main() {
+async function main() {
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   ensureDir(DIST_DIR);
 
-  const essays = loadEssays();
+  const essays = await loadFeedPosts();
   const manifestoMd = fs.readFileSync(path.join(CONTENT_DIR, 'manifesto.md'), 'utf8');
   const stackMd = fs.readFileSync(path.join(CONTENT_DIR, 'stack.md'), 'utf8');
   const specMd = fs.readFileSync(path.join(CONTENT_DIR, 'spec.md'), 'utf8');
@@ -1640,7 +1854,9 @@ function main() {
   writeOut('stack.md', stackMd);
   writeOut('spec.md', specMd);
   for (const e of essays) {
-    writeOut(`essays/${e.slug}.md`, e.markdown);
+    if (!e.isRef) {
+      writeOut(`essays/${e.slug}.md`, e.markdown);
+    }
   }
 
   // Home
@@ -1730,7 +1946,7 @@ function main() {
     })
   );
 
-  // Individual essays
+  // Individual post permalinks (with canonical pointing to ref when linked)
   for (const e of essays) {
     writeOut(
       `essays/${e.slug}/index.html`,
@@ -1738,14 +1954,15 @@ function main() {
         title: e.title,
         description: e.summary || SITE_DESCRIPTION,
         canonicalPath: e.urlPath,
+        canonicalUrlOverride: e.canonicalUrl,
         activeNav: 'essays',
-        rawMdPath: e.mdPath,
+        rawMdPath: e.refRaw || e.mdPath,
         bodyHtml: renderProsePage({
-          eyebrow: 'Essay',
+          eyebrow: e.isRef ? `Linked from ${e.refSite}` : 'Essay',
           title: e.title,
           subtitle: `${formatDate(e.date)} · ${e.readingTime}`,
-          mdPath: e.mdPath,
-          sourceUrl: e.source,
+          mdPath: e.refRaw || e.mdPath,
+          sourceUrl: e.ref,
           htmlContent: e.html,
         }),
       })
@@ -1772,11 +1989,15 @@ function main() {
   );
 
   // Machine-readable feeds & maps
+  writeOut('essays/feed.json', buildJsonFeed(essays));
   writeOut('llms.txt', buildLlmsTxt(essays));
   writeOut('rss.xml', buildRss(essays));
   writeOut('sitemap.xml', buildSitemap(essays));
 
-  console.log(`Built wideopenweb.com: ${essays.length} essays, 4 core pages, llms.txt, rss.xml, sitemap.xml`);
+  console.log(`Built wideopenweb.com: ${essays.length} feed posts, 4 core pages, feed.json, llms.txt, rss.xml, sitemap.xml`);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
