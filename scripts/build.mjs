@@ -139,7 +139,7 @@ const LIVE_EXAMPLES = [
     title: 'jrucs.com/feed',
     subtitle: 'Project Updates Feed',
     description:
-      'Official development feed for the JRUCS open-source trading card game system, published in the Wide Open Web format.',
+      'Development feed for the JRUCS open-source trading card game system, published in the Wide Open Web format.',
     url: 'https://jrucs.com/feed',
     repoUrl: 'https://github.com/jrucs/jrucs-feed',
   },
