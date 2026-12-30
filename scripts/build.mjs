@@ -165,6 +165,14 @@ const LIVE_EXAMPLES = [
     url: 'https://jrucs.com/feed',
     repoUrl: 'https://github.com/jrucs/jrucs-feed',
   },
+  {
+    title: 'baysidetrails.org/feed',
+    subtitle: 'Community Trail Feed',
+    description:
+      'Community advocacy and trail updates for Tacoma’s Bayside Trails, hydrated from canonical WOW posts and cross-linked with Facebook and Reddit.',
+    url: 'https://baysidetrails.org/feed/',
+    repoUrl: 'https://github.com/benofben/baysidetrails',
+  },
 ];
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -1781,6 +1789,7 @@ ${repoLines}
 ## Live Examples
 - [benlackey.com](https://benlackey.com) (source: https://github.com/benofben/benlackey)
 - [jrucs.com/feed](https://jrucs.com/feed) (source: https://github.com/jrucs/jrucs-feed)
+- [baysidetrails.org/feed](https://baysidetrails.org/feed/) (source: https://github.com/benofben/baysidetrails)
 `;
 }
 
