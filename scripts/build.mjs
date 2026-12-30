@@ -173,6 +173,14 @@ const LIVE_EXAMPLES = [
     url: 'https://baysidetrails.org/feed/',
     repoUrl: 'https://github.com/benofben/baysidetrails',
   },
+  {
+    title: 'wideopenweb.com/feed',
+    subtitle: 'Wide Open Web Feed',
+    description:
+      'Essays and project dispatches for Wide Open Web, hydrated from lightweight git pointers to canonical posts on benlackey.com.',
+    url: 'https://wideopenweb.com/feed/',
+    repoUrl: 'https://github.com/wideopenweb/wideopenweb.github.io',
+  },
 ];
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -1790,6 +1798,7 @@ ${repoLines}
 - [benlackey.com](https://benlackey.com) (source: https://github.com/benofben/benlackey)
 - [jrucs.com/feed](https://jrucs.com/feed) (source: https://github.com/jrucs/jrucs-feed)
 - [baysidetrails.org/feed](https://baysidetrails.org/feed/) (source: https://github.com/benofben/baysidetrails)
+- [wideopenweb.com/feed](https://wideopenweb.com/feed/) (source: https://github.com/wideopenweb/wideopenweb.github.io)
 `;
 }
 
