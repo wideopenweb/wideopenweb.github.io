@@ -1745,7 +1745,6 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
         <a href="/llms.txt">llms.txt</a>
         <a href="/identity.vcf">identity.vcf</a>
         <a href="/rss.xml">rss.xml</a>
-        <a href="${GITHUB_ORG}" target="_blank" rel="noopener me">GitHub</a>
       </div>
       <div class="footer-group footer-links">
         <span class="footer-label">Legacy Social</span>
