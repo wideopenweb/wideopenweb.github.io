@@ -462,67 +462,39 @@ a:hover {
 /* Main */
 main { flex: 1; }
 
-/* Single Continuous Watershed Canvas (Sky -> Mountains -> Lake -> Waterfall -> River -> Ocean) */
+/* Single Continuous Viewport-Sized Scroll-Linked Scenic Canvas */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center var(--bg-y, 0%);
+  will-change: background-position;
+}
+
+.page-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 14, 20, 0.30) 0%,
+    rgba(9, 14, 20, 0.36) 50%,
+    rgba(9, 14, 20, 0.56) 100%
+  );
+}
+
+.page-bg-watershed { background-image: url('/bg/watershed.jpg'); }
+.page-bg-ocean-depths { background-image: url('/bg/ocean-depths.jpg'); }
+.page-bg-forest { background-image: url('/bg/forest.jpg'); }
+.page-bg-canyon { background-image: url('/bg/canyon.jpg'); }
+.page-bg-cosmos { background-image: url('/bg/cosmos-meadow.jpg'); }
+
 .scenic-zone {
   position: relative;
   color: #f8fafc;
-}
-
-.scenic-zone-watershed {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.30) 0%,
-      rgba(9, 14, 20, 0.34) 45%,
-      rgba(9, 14, 20, 0.42) 82%,
-      rgba(9, 14, 20, 0.62) 100%
-    ),
-    url('/bg/watershed.jpg') center top / cover no-repeat;
-}
-
-.scenic-zone-ocean-depths {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.32) 0%,
-      rgba(9, 14, 20, 0.30) 45%,
-      rgba(9, 14, 20, 0.36) 80%,
-      rgba(9, 14, 20, 0.54) 100%
-    ),
-    url('/bg/ocean-depths.jpg') center top / cover no-repeat;
-}
-
-.scenic-zone-forest {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.32) 0%,
-      rgba(9, 14, 20, 0.38) 50%,
-      rgba(9, 14, 20, 0.58) 100%
-    ),
-    url('/bg/forest.jpg') center top / cover no-repeat;
-}
-
-.scenic-zone-canyon {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.32) 0%,
-      rgba(9, 14, 20, 0.38) 50%,
-      rgba(9, 14, 20, 0.58) 100%
-    ),
-    url('/bg/canyon.jpg') center top / cover no-repeat;
-}
-
-.scenic-zone-cosmos {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.24) 0%,
-      rgba(9, 14, 20, 0.36) 50%,
-      rgba(9, 14, 20, 0.58) 100%
-    ),
-    url('/bg/cosmos-meadow.jpg') center top / cover no-repeat;
 }
 
 .scenic-zone .section {
@@ -1697,9 +1669,29 @@ document.addEventListener('click', function(e) {
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('wow-theme', next);
 });
+(function() {
+  var bg = document.querySelector('.page-bg');
+  if (!bg) return;
+  var ticking = false;
+  function update() {
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+    bg.style.setProperty('--bg-y', pct.toFixed(2) + '%');
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+})();
 </script>`;
 
-function renderLayout({ title, description, canonicalPath, canonicalUrlOverride, activeNav, rawMdPath, bodyHtml }) {
+function renderLayout({ title, description, canonicalPath, canonicalUrlOverride, activeNav, rawMdPath, bgClass = 'page-bg-watershed', bodyHtml }) {
   const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE}`;
   const canonicalUrl = canonicalUrlOverride || `${SITE_URL}${canonicalPath}`;
 
@@ -1737,6 +1729,7 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
   ${THEME_SCRIPT}
 </head>
 <body>
+  ${bgClass ? `<div class="page-bg ${escapeHtml(bgClass)}" aria-hidden="true"></div>` : ''}
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/">
@@ -2340,12 +2333,12 @@ async function main() {
       canonicalPath: '/manifesto/',
       activeNav: 'manifesto',
       rawMdPath: '/manifesto.md',
+      bgClass: 'page-bg-forest',
       bodyHtml: renderProsePage({
         eyebrow: 'Manifesto',
         title: 'The Wide Open Web Manifesto',
         subtitle: 'Reclaiming the Bazaar from the walled gardens',
         mdPath: '/manifesto.md',
-        zoneClass: 'scenic-zone-forest',
         htmlContent: marked.parse(stripLeadingH1(manifestoMd)),
       }),
     })
@@ -2361,12 +2354,12 @@ async function main() {
       canonicalPath: '/stack/',
       activeNav: 'stack',
       rawMdPath: '/stack.md',
+      bgClass: 'page-bg-ocean-depths',
       bodyHtml: renderProsePage({
         eyebrow: 'Architecture & Repos',
         title: 'The WOW Stack & Architecture',
         subtitle: 'Open utilities built on git, Markdown, HTML, vCard, and DNS',
         mdPath: '/stack.md',
-        zoneClass: 'scenic-zone-ocean-depths',
         htmlContent: marked.parse(stripLeadingH1(stackMd)),
       }),
     })
@@ -2382,12 +2375,12 @@ async function main() {
       canonicalPath: '/spec/',
       activeNav: 'spec',
       rawMdPath: '/spec.md',
+      bgClass: 'page-bg-canyon',
       bodyHtml: renderProsePage({
         eyebrow: 'Draft Spec',
         title: 'Nodes, Replies, Custody & Auth',
         subtitle: 'Working protocol notes — git-native, static-first, host-independent',
         mdPath: '/spec.md',
-        zoneClass: 'scenic-zone-canyon',
         htmlContent: marked.parse(stripLeadingH1(specMd)),
       }),
     })
@@ -2403,6 +2396,7 @@ async function main() {
       canonicalPath: '/feed/',
       activeNav: 'feed',
       rawMdPath: '/llms.txt',
+      bgClass: 'page-bg-cosmos',
       bodyHtml: renderEssaysIndex(essays),
     })
   );
