@@ -480,6 +480,51 @@ main { flex: 1; }
     url('/bg/watershed.jpg') center top / cover no-repeat;
 }
 
+.scenic-zone-ocean-depths {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.32) 0%,
+      rgba(9, 14, 20, 0.30) 45%,
+      rgba(9, 14, 20, 0.36) 80%,
+      rgba(9, 14, 20, 0.54) 100%
+    ),
+    url('/bg/ocean-depths.jpg') center top / cover no-repeat;
+}
+
+.scenic-zone-forest {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.32) 0%,
+      rgba(9, 14, 20, 0.38) 50%,
+      rgba(9, 14, 20, 0.58) 100%
+    ),
+    url('/bg/forest.jpg') center top / cover no-repeat;
+}
+
+.scenic-zone-canyon {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.32) 0%,
+      rgba(9, 14, 20, 0.38) 50%,
+      rgba(9, 14, 20, 0.58) 100%
+    ),
+    url('/bg/canyon.jpg') center top / cover no-repeat;
+}
+
+.scenic-zone-cosmos {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.24) 0%,
+      rgba(9, 14, 20, 0.36) 50%,
+      rgba(9, 14, 20, 0.58) 100%
+    ),
+    url('/bg/cosmos-meadow.jpg') center top / cover no-repeat;
+}
+
 .scenic-zone .section {
   border-bottom: none;
 }
@@ -1705,7 +1750,6 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
         ${navItem('/spec/', 'Spec', 'spec')}
         ${navItem('/feed/', 'Feed', 'feed')}
         <a href="${GITHUB_ORG}" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="/llms.txt" class="nav-mono">llms.txt</a>
         <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle light or dark theme">◐</button>
       </nav>
     </div>
@@ -1725,7 +1769,6 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
         <a href="/stack.md">stack.md</a>
         <a href="/spec.md">spec.md</a>
         <a href="/identity.vcf">identity.vcf</a>
-        <a href="/llms.txt">llms.txt</a>
         <a href="/rss.xml">rss.xml</a>
         ${SOCIAL_LINKS.map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener me">${escapeHtml(s.label)}</a>`).join('\n        ')}
       </div>
@@ -1882,7 +1925,6 @@ function renderHome(essays) {
         <div class="cta-row">
           <a class="btn btn-primary" href="/manifesto/">Read the Manifesto</a>
           <a class="btn" href="/stack/">Explore the Stack</a>
-          <a class="btn btn-ghost" href="/llms.txt">GET /llms.txt</a>
         </div>
       </div>
     </section>
@@ -2012,10 +2054,10 @@ function renderHome(essays) {
   `;
 }
 
-function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, bannerClass = '', htmlContent }) {
+function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, zoneClass = 'scenic-zone-watershed', htmlContent }) {
   return `
-  <div class="scenic-zone scenic-zone-watershed">
-    <section class="page-banner ${escapeHtml(bannerClass)}">
+  <div class="scenic-zone ${escapeHtml(zoneClass)}">
+    <section class="page-banner">
       <div class="wrap">
         <p class="section-label">${escapeHtml(eyebrow)}</p>
         <h1>${escapeHtml(title)}</h1>
@@ -2084,8 +2126,8 @@ function renderEssaysIndex(posts) {
     .join('\n');
 
   return `
-  <div class="scenic-zone scenic-zone-watershed">
-    <section class="page-banner banner-ocean">
+  <div class="scenic-zone scenic-zone-cosmos">
+    <section class="page-banner">
       <div class="wrap">
         <p class="section-label">WOW Feed · Curated Stream</p>
         <h1>Wide Open Web Feed</h1>
@@ -2303,6 +2345,7 @@ async function main() {
         title: 'The Wide Open Web Manifesto',
         subtitle: 'Reclaiming the Bazaar from the walled gardens',
         mdPath: '/manifesto.md',
+        zoneClass: 'scenic-zone-forest',
         htmlContent: marked.parse(stripLeadingH1(manifestoMd)),
       }),
     })
@@ -2323,7 +2366,7 @@ async function main() {
         title: 'The WOW Stack & Architecture',
         subtitle: 'Open utilities built on git, Markdown, HTML, vCard, and DNS',
         mdPath: '/stack.md',
-        bannerClass: 'banner-ocean',
+        zoneClass: 'scenic-zone-ocean-depths',
         htmlContent: marked.parse(stripLeadingH1(stackMd)),
       }),
     })
@@ -2344,6 +2387,7 @@ async function main() {
         title: 'Nodes, Replies, Custody & Auth',
         subtitle: 'Working protocol notes — git-native, static-first, host-independent',
         mdPath: '/spec.md',
+        zoneClass: 'scenic-zone-canyon',
         htmlContent: marked.parse(stripLeadingH1(specMd)),
       }),
     })
