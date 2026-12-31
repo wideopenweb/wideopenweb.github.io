@@ -269,40 +269,6 @@ const CSS = `:root {
   --prose-w: 720px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f8fafc;
-    --bg-elevated: #ffffff;
-    --bg-subtle: #f1f5f9;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --text-dim: #64748b;
-    --accent: #0f766e;
-    --accent-2: #0284c7;
-    --accent-soft: rgba(15, 118, 110, 0.09);
-    --border: rgba(15, 23, 42, 0.1);
-    --border-strong: rgba(15, 23, 42, 0.2);
-    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-    --grid-dot: rgba(15, 23, 42, 0.09);
-  }
-}
-
-:root[data-theme='light'] {
-  --bg: #f8fafc;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-dim: #64748b;
-  --accent: #0f766e;
-  --accent-2: #0284c7;
-  --accent-soft: rgba(15, 118, 110, 0.09);
-  --border: rgba(15, 23, 42, 0.1);
-  --border-strong: rgba(15, 23, 42, 0.2);
-  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-  --grid-dot: rgba(15, 23, 42, 0.09);
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -1437,7 +1403,10 @@ main { flex: 1; }
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: 36px 0 48px;
+  background: rgba(11, 15, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 32px 0 40px;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
