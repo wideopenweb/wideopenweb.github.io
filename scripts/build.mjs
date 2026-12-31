@@ -187,6 +187,7 @@ const SOCIAL_LINKS = [
   { id: 'github', label: 'GitHub', url: 'https://github.com/wideopenweb' },
   { id: 'x', label: 'X', url: 'https://x.com/wideopenweb' },
   { id: 'bluesky', label: 'Bluesky', url: 'https://bsky.app/profile/wideopenweb.bsky.social' },
+  { id: 'mastodon', label: 'Mastodon', url: 'https://mastodon.social/@wideopenweb' },
   { id: 'reddit', label: 'Reddit', url: 'https://www.reddit.com/r/wideopenweb/' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/wideopenweb/' },
   { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/thewideopenweb/' },
