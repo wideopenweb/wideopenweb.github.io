@@ -461,6 +461,191 @@ a:hover {
 /* Main */
 main { flex: 1; }
 
+/* Continuous Scenic Zones (Meadow -> Mountains -> Ocean) */
+.scenic-zone {
+  position: relative;
+  color: #f8fafc;
+}
+
+.scenic-zone-meadow {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.34) 0%,
+      rgba(9, 14, 20, 0.52) 48%,
+      rgba(9, 14, 20, 0.78) 100%
+    ),
+    url('/bg/meadow.jpg') center 45% / cover no-repeat;
+}
+
+.scenic-zone-mountains {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.78) 0%,
+      rgba(9, 14, 20, 0.44) 24%,
+      rgba(9, 14, 20, 0.48) 74%,
+      rgba(9, 14, 20, 0.78) 100%
+    ),
+    url('/bg/mountains.jpg') center center / cover no-repeat;
+}
+
+.scenic-zone-ocean {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.78) 0%,
+      rgba(9, 14, 20, 0.42) 22%,
+      rgba(9, 14, 20, 0.52) 76%,
+      rgba(9, 14, 20, 0.84) 100%
+    ),
+    url('/bg/ocean.jpg') center 62% / cover no-repeat;
+}
+
+.scenic-zone .section {
+  border-bottom: none;
+}
+
+.scenic-zone .hero {
+  background: transparent;
+  border-bottom: none;
+}
+
+.scenic-zone h2,
+.scenic-zone .section-head a {
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.scenic-zone .section-label {
+  color: #5eead4;
+}
+
+.scenic-zone .section-sub {
+  color: rgba(241, 245, 249, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.38);
+}
+
+.scenic-zone .section-sub a {
+  color: #5eead4;
+}
+
+.scenic-zone .card,
+.scenic-zone .arch-box,
+.scenic-zone .arch-step,
+.scenic-zone .essay-row,
+.scenic-zone .feed-card,
+.scenic-zone .prose-card {
+  background: rgba(11, 17, 25, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(248, 250, 252, 0.16);
+  color: #eef2f6;
+}
+
+.scenic-zone .arch-consumer {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(248, 250, 252, 0.14);
+}
+
+.scenic-zone .arch-consumer span {
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.scenic-zone .svg-card {
+  fill: rgba(15, 23, 34, 0.82);
+  stroke: rgba(248, 250, 252, 0.22);
+}
+
+.scenic-zone .svg-card-accent {
+  stroke: #5eead4;
+}
+
+.scenic-zone .svg-title,
+.scenic-zone .svg-small-title,
+.scenic-zone .svg-mono,
+.scenic-zone .repo-name,
+.scenic-zone .repo-role,
+.scenic-zone .card h3,
+.scenic-zone .essay-title a,
+.scenic-zone .feed-card-title a,
+.scenic-zone .prose h2,
+.scenic-zone .prose h3,
+.scenic-zone .prose strong {
+  color: #ffffff;
+}
+
+.scenic-zone .svg-mono-muted,
+.scenic-zone .svg-caption,
+.scenic-zone .card p,
+.scenic-zone .essay-summary,
+.scenic-zone .essay-meta,
+.scenic-zone .feed-card-head,
+.scenic-zone .feed-card-foot,
+.scenic-zone .prose p,
+.scenic-zone .prose li {
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.scenic-zone .card-num,
+.scenic-zone .card-foot,
+.scenic-zone .card-foot a,
+.scenic-zone .essay-meta a,
+.scenic-zone .feed-card-foot a,
+.scenic-zone .prose a,
+.scenic-zone .svg-eyebrow {
+  color: #5eead4;
+}
+
+.scenic-zone .pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.scenic-zone .pill-active {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: rgba(94, 234, 212, 0.4);
+  color: #5eead4;
+}
+
+.scenic-zone .prose code {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+}
+
+.scenic-zone .prose pre {
+  background: rgba(6, 10, 15, 0.82);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.scenic-zone .prose blockquote,
+.scenic-zone .source-callout {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.scenic-zone .page-banner {
+  background: transparent;
+  border-bottom: none;
+}
+
+.prose-card {
+  max-width: calc(var(--prose-w) + 64px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 640px) {
+  .prose-card {
+    padding: 22px 18px;
+  }
+}
+
 /* Hero */
 .hero {
   position: relative;
@@ -1705,176 +1890,191 @@ function renderHome(essays) {
     .join('\n');
 
   return `
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-brand-row">
-        <img src="/logo.jpg" alt="Wide Open Web smiley logo" class="hero-logo" width="56" height="56">
-        <div class="eyebrow"><span class="eyebrow-dot"></span>STATIC HTML · GIT · MARKDOWN · OPEN PROTOCOLS</div>
+  <div class="scenic-zone scenic-zone-meadow">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-brand-row">
+          <img src="/logo.jpg" alt="Wide Open Web smiley logo" class="hero-logo" width="56" height="56">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>STATIC HTML · GIT · MARKDOWN · OPEN PROTOCOLS</div>
+        </div>
+        <h1>${escapeHtml(SITE_TAGLINE)}</h1>
+        <p class="hero-lead">
+          Wide Open Web (WOW) is an attempt to reimagine the components of the internet that turned into mind-rotting walled gardens as open, portable utilities — something like GNU for the social web.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/manifesto/">Read the Manifesto</a>
+          <a class="btn" href="/stack/">Explore the Stack</a>
+          <a class="btn btn-ghost" href="/llms.txt">GET /llms.txt</a>
+        </div>
       </div>
-      <h1>${escapeHtml(SITE_TAGLINE)}</h1>
-      <p class="hero-lead">
-        Wide Open Web (WOW) is an attempt to reimagine the components of the internet that turned into mind-rotting walled gardens as open, portable utilities — something like GNU for the social web.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/manifesto/">Read the Manifesto</a>
-        <a class="btn" href="/stack/">Explore the Stack</a>
-        <a class="btn btn-ghost" href="/llms.txt">GET /llms.txt</a>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-label">Core Principles</p>
-          <h2>Built for agency, not engagement traps</h2>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Core Principles</p>
+            <h2>Built for agency, not engagement traps</h2>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-num">01 / DECENTRALIZATION</span>
+            <h3>No single point of enshittification</h3>
+            <p>Your writing lives in a portable git repository you own. No CEO, platform pivot, or moderation mob can erase your archive or trap your audience behind a wall.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">02 / NO E-DRUGS</span>
+            <h3>Feeds that make you better, not worse</h3>
+            <p>Follow the people you actually want to read, chronologically or with open ranking software you control — not an addictive slot machine engineered to strip your attention span.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">03 / STATIC &amp; OPEN</span>
+            <h3>Readable by humans and AI alike</h3>
+            <p>Clean static HTML, deep links, RSS, and raw Markdown files. Archivable by the Internet Archive and natively ingestible by AI agents. Enable open access — don't fight it.</p>
+          </div>
         </div>
       </div>
-      <div class="grid-3">
-        <div class="card">
-          <span class="card-num">01 / DECENTRALIZATION</span>
-          <h3>No single point of enshittification</h3>
-          <p>Your writing lives in a portable git repository you own. No CEO, platform pivot, or moderation mob can erase your archive or trap your audience behind a wall.</p>
-        </div>
-        <div class="card">
-          <span class="card-num">02 / NO E-DRUGS</span>
-          <h3>Feeds that make you better, not worse</h3>
-          <p>Follow the people you actually want to read, chronologically or with open ranking software you control — not an addictive slot machine engineered to strip your attention span.</p>
-        </div>
-        <div class="card">
-          <span class="card-num">03 / STATIC &amp; OPEN</span>
-          <h3>Readable by humans and AI alike</h3>
-          <p>Clean static HTML, deep links, RSS, and raw Markdown files. Archivable by the Internet Archive and natively ingestible by AI agents. Enable open access — don't fight it.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-label">Architecture</p>
-          <h2>Boring, proven primitives</h2>
-          <p class="section-sub">No blockchain required. Git gives you a distributed, versioned filesystem; Markdown and HTML keep content readable forever; DNS gives you an address you control.</p>
+  <div class="scenic-zone scenic-zone-mountains">
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Architecture</p>
+            <h2>Boring, proven primitives</h2>
+            <p class="section-sub">No blockchain required. Git gives you a distributed, versioned filesystem; Markdown and HTML keep content readable forever; DNS gives you an address you control.</p>
+          </div>
+          <a href="/stack/">Full architecture →</a>
         </div>
-        <a href="/stack/">Full architecture →</a>
-      </div>
-      <div class="arch-box">
-        ${ARCHITECTURE_SVG}
-      </div>
-      <div class="arch-mobile" aria-label="Wide Open Web architecture flow">
-        <div class="arch-step">
-          <span class="card-num">01 / AUTHORING</span>
-          <h3 class="arch-step-title">Portable Git Repo</h3>
-          <div class="arch-step-code">posts/261124 - WOW/README.md + photos.jpeg</div>
-          <p class="essay-summary">Versioned · Forkable · Yours</p>
+        <div class="arch-box">
+          ${ARCHITECTURE_SVG}
         </div>
-        <div class="arch-arrow" aria-hidden="true">↓</div>
-        <div class="arch-step arch-step-accent">
-          <span class="card-num">02 / STATIC BUILD</span>
-          <h3 class="arch-step-title">Zero-Lock-In Output</h3>
-          <div class="arch-step-code">index.html · raw .md · /llms.txt · rss.xml · vCard</div>
-          <p class="essay-summary">GitHub Pages · Any Host · Device</p>
-        </div>
-        <div class="arch-arrow" aria-hidden="true">↓</div>
-        <div class="arch-step">
-          <span class="card-num">03 / OPEN CONSUMPTION</span>
-          <div class="arch-consumers">
-            <div class="arch-consumer">
-              <strong>Humans &amp; Open Readers</strong>
-              <span>Chronological feeds, zero e-drugs</span>
-            </div>
-            <div class="arch-consumer">
-              <strong>AI Agents &amp; Archivers</strong>
-              <span>Clean HTML, Markdown &amp; llms.txt</span>
-            </div>
-            <div class="arch-consumer">
-              <strong>Cross-Instance Reply Graph</strong>
-              <span>Posts &amp; replies as linked nodes</span>
+        <div class="arch-mobile" aria-label="Wide Open Web architecture flow">
+          <div class="arch-step">
+            <span class="card-num">01 / AUTHORING</span>
+            <h3 class="arch-step-title">Portable Git Repo</h3>
+            <div class="arch-step-code">posts/261124 - WOW/README.md + photos.jpeg</div>
+            <p class="essay-summary">Versioned · Forkable · Yours</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">↓</div>
+          <div class="arch-step arch-step-accent">
+            <span class="card-num">02 / STATIC BUILD</span>
+            <h3 class="arch-step-title">Zero-Lock-In Output</h3>
+            <div class="arch-step-code">index.html · raw .md · /llms.txt · rss.xml · vCard</div>
+            <p class="essay-summary">GitHub Pages · Any Host · Device</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">↓</div>
+          <div class="arch-step">
+            <span class="card-num">03 / OPEN CONSUMPTION</span>
+            <div class="arch-consumers">
+              <div class="arch-consumer">
+                <strong>Humans &amp; Open Readers</strong>
+                <span>Chronological feeds, zero e-drugs</span>
+              </div>
+              <div class="arch-consumer">
+                <strong>AI Agents &amp; Archivers</strong>
+                <span>Clean HTML, Markdown &amp; llms.txt</span>
+              </div>
+              <div class="arch-consumer">
+                <strong>Cross-Instance Reply Graph</strong>
+                <span>Posts &amp; replies as linked nodes</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section section-scenic section-scenic-mountains">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-label">The WOW Stack</p>
-          <h2>Modular open-source utilities</h2>
-          <p class="section-sub">Small, independent repositories under <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>.</p>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-label">The WOW Stack</p>
+            <h2>Modular open-source utilities</h2>
+            <p class="section-sub">Small, independent repositories under <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          ${repoCards}
         </div>
       </div>
-      <div class="grid-3">
-        ${repoCards}
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section class="section section-scenic section-scenic-ocean">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-label">In the Wild</p>
-          <h2>Sites running the WOW format</h2>
+  <div class="scenic-zone scenic-zone-ocean">
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-label">In the Wild</p>
+            <h2>Sites running the WOW format</h2>
+          </div>
+        </div>
+        <div class="grid-2">
+          ${liveCards}
         </div>
       </div>
-      <div class="grid-2">
-        ${liveCards}
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-label">WOW Feed</p>
-          <h2>The thinking behind Wide Open Web</h2>
-          <p class="section-sub">A scrollable WOW feed hydrated from lightweight references to canonical posts on <a href="https://benlackey.com" target="_blank" rel="noopener">benlackey.com</a>.</p>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="section-label">WOW Feed</p>
+            <h2>The thinking behind Wide Open Web</h2>
+            <p class="section-sub">A scrollable WOW feed hydrated from lightweight references to canonical posts on <a href="https://benlackey.com" target="_blank" rel="noopener">benlackey.com</a>.</p>
+          </div>
+          <a href="/feed/">Open feed →</a>
         </div>
-        <a href="/feed/">Open feed →</a>
+        <div class="essay-list">
+          ${essayRows}
+        </div>
       </div>
-      <div class="essay-list">
-        ${essayRows}
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
   `;
 }
 
 function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, bannerClass = '', htmlContent }) {
+  const zoneClass = bannerClass.includes('ocean')
+    ? 'scenic-zone-ocean'
+    : bannerClass.includes('meadow')
+      ? 'scenic-zone-meadow'
+      : 'scenic-zone-mountains';
   return `
-  <section class="page-banner ${escapeHtml(bannerClass)}">
-    <div class="wrap">
-      <p class="section-label">${escapeHtml(eyebrow)}</p>
-      <h1>${escapeHtml(title)}</h1>
-      <div class="page-banner-meta">
-        ${subtitle ? `<span>${escapeHtml(subtitle)}</span>` : ''}
-        ${mdPath ? `<a href="${escapeHtml(mdPath)}">View raw Markdown (${escapeHtml(mdPath)})</a>` : ''}
-        ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">Original on benlackey.com ↗</a>` : ''}
+  <div class="scenic-zone ${zoneClass}">
+    <section class="page-banner ${escapeHtml(bannerClass)}">
+      <div class="wrap">
+        <p class="section-label">${escapeHtml(eyebrow)}</p>
+        <h1>${escapeHtml(title)}</h1>
+        <div class="page-banner-meta">
+          ${subtitle ? `<span>${escapeHtml(subtitle)}</span>` : ''}
+          ${mdPath ? `<a href="${escapeHtml(mdPath)}">View raw Markdown (${escapeHtml(mdPath)})</a>` : ''}
+          ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">Original on benlackey.com ↗</a>` : ''}
+        </div>
       </div>
-    </div>
-  </section>
-  <section class="prose-wrap">
-    <div class="wrap">
-      <article class="prose">
-        ${htmlContent}
-        ${
-          sourceUrl
-            ? `<div class="source-callout">
-                <span>Originally published on <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">benlackey.com</a>.</span>
-                <a href="${escapeHtml(mdPath)}">Download raw Markdown</a>
-              </div>`
-            : ''
-        }
-      </article>
-    </div>
-  </section>
+    </section>
+    <section class="prose-wrap">
+      <div class="wrap">
+        <div class="prose-card">
+          <article class="prose">
+            ${htmlContent}
+            ${
+              sourceUrl
+                ? `<div class="source-callout">
+                    <span>Originally published on <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">benlackey.com</a>.</span>
+                    <a href="${escapeHtml(mdPath)}">Download raw Markdown</a>
+                  </div>`
+                : ''
+            }
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
   `;
 }
 
@@ -1915,25 +2115,27 @@ function renderEssaysIndex(posts) {
     .join('\n');
 
   return `
-  <section class="page-banner banner-ocean">
-    <div class="wrap">
-      <p class="section-label">WOW Feed · Curated Stream</p>
-      <h1>Wide Open Web Feed</h1>
-      <div class="page-banner-meta">
-        <span>Scrollable feed hydrated from lightweight <code>posts/</code> references to canonical WOW posts</span>
-        <a href="/feed/feed.json">feed.json</a>
-        <a href="/rss.xml">rss.xml</a>
-        <a href="https://github.com/wideopenweb/wideopenweb.github.io/tree/main/posts" target="_blank" rel="noopener">posts/ on GitHub ↗</a>
+  <div class="scenic-zone scenic-zone-ocean">
+    <section class="page-banner banner-ocean">
+      <div class="wrap">
+        <p class="section-label">WOW Feed · Curated Stream</p>
+        <h1>Wide Open Web Feed</h1>
+        <div class="page-banner-meta">
+          <span>Scrollable feed hydrated from lightweight <code>posts/</code> references to canonical WOW posts</span>
+          <a href="/feed/feed.json">feed.json</a>
+          <a href="/rss.xml">rss.xml</a>
+          <a href="https://github.com/wideopenweb/wideopenweb.github.io/tree/main/posts" target="_blank" rel="noopener">posts/ on GitHub ↗</a>
+        </div>
       </div>
-    </div>
-  </section>
-  <section class="prose-wrap">
-    <div class="wrap">
-      <div class="feed-stream">
-        ${cards}
+    </section>
+    <section class="prose-wrap">
+      <div class="wrap">
+        <div class="feed-stream">
+          ${cards}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
   `;
 }
 
