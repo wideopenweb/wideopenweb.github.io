@@ -462,45 +462,68 @@ a:hover {
 /* Main */
 main { flex: 1; }
 
-/* Continuous Scenic Zones (Meadow -> Mountains -> Ocean) */
+/* Continuous Watershed Scenic Zones (Mountains -> Lake -> River -> Ocean) */
 .scenic-zone {
   position: relative;
   color: #f8fafc;
-}
-
-.scenic-zone-meadow {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(9, 14, 20, 0.34) 0%,
-      rgba(9, 14, 20, 0.52) 48%,
-      rgba(9, 14, 20, 0.78) 100%
-    ),
-    url('/bg/meadow.jpg') center 45% / cover no-repeat;
 }
 
 .scenic-zone-mountains {
   background:
     linear-gradient(
       180deg,
-      rgba(9, 14, 20, 0.78) 0%,
-      rgba(9, 14, 20, 0.44) 24%,
-      rgba(9, 14, 20, 0.48) 74%,
-      rgba(9, 14, 20, 0.78) 100%
+      rgba(9, 14, 20, 0.34) 0%,
+      rgba(9, 14, 20, 0.46) 55%,
+      rgba(9, 14, 20, 0.88) 100%
     ),
-    url('/bg/mountains.jpg') center center / cover no-repeat;
+    url('/bg/mountains.jpg') center 42% / cover no-repeat;
+}
+
+.scenic-zone-lake {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.88) 0%,
+      rgba(9, 14, 20, 0.40) 20%,
+      rgba(9, 14, 20, 0.44) 78%,
+      rgba(9, 14, 20, 0.88) 100%
+    ),
+    url('/bg/lake.jpg') center 52% / cover no-repeat;
+}
+
+.scenic-zone-river {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.88) 0%,
+      rgba(9, 14, 20, 0.38) 22%,
+      rgba(9, 14, 20, 0.44) 78%,
+      rgba(9, 14, 20, 0.88) 100%
+    ),
+    url('/bg/river.jpg') center 54% / cover no-repeat;
 }
 
 .scenic-zone-ocean {
   background:
     linear-gradient(
       180deg,
-      rgba(9, 14, 20, 0.78) 0%,
-      rgba(9, 14, 20, 0.42) 22%,
-      rgba(9, 14, 20, 0.52) 76%,
-      rgba(9, 14, 20, 0.84) 100%
+      rgba(9, 14, 20, 0.88) 0%,
+      rgba(9, 14, 20, 0.38) 20%,
+      rgba(9, 14, 20, 0.50) 78%,
+      rgba(9, 14, 20, 0.88) 100%
     ),
     url('/bg/ocean.jpg') center 62% / cover no-repeat;
+}
+
+.scenic-zone-meadow {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.38) 0%,
+      rgba(9, 14, 20, 0.52) 55%,
+      rgba(9, 14, 20, 0.88) 100%
+    ),
+    url('/bg/meadow.jpg') center 50% / cover no-repeat;
 }
 
 .scenic-zone .section {
@@ -1891,7 +1914,7 @@ function renderHome(essays) {
     .join('\n');
 
   return `
-  <div class="scenic-zone scenic-zone-meadow">
+  <div class="scenic-zone scenic-zone-mountains">
     <section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-brand-row">
@@ -1939,7 +1962,7 @@ function renderHome(essays) {
     </section>
   </div>
 
-  <div class="scenic-zone scenic-zone-mountains">
+  <div class="scenic-zone scenic-zone-lake">
     <section class="section">
       <div class="wrap">
         <div class="section-head">
@@ -2005,7 +2028,7 @@ function renderHome(essays) {
     </section>
   </div>
 
-  <div class="scenic-zone scenic-zone-ocean">
+  <div class="scenic-zone scenic-zone-river">
     <section class="section">
       <div class="wrap">
         <div class="section-head">
@@ -2019,7 +2042,9 @@ function renderHome(essays) {
         </div>
       </div>
     </section>
+  </div>
 
+  <div class="scenic-zone scenic-zone-ocean">
     <section class="section">
       <div class="wrap">
         <div class="section-head">
