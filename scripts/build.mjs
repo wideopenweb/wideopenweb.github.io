@@ -614,10 +614,15 @@ main { flex: 1; }
 
 .prose-card {
   max-width: calc(var(--prose-w) + 64px);
+  margin: 0 auto;
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 32px 34px;
   box-shadow: var(--shadow);
+}
+
+.page-banner .wrap {
+  max-width: calc(var(--prose-w) + 64px + 48px);
 }
 
 @media (max-width: 640px) {
@@ -1146,12 +1151,13 @@ main { flex: 1; }
   font-size: 0.96rem;
 }
 
-/* Scrollable WOW Feed (/essays/) */
+/* Scrollable WOW Feed (/feed/) */
 .feed-stream {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: var(--prose-w);
+  max-width: calc(var(--prose-w) + 64px);
+  margin: 0 auto;
 }
 
 .feed-card {
