@@ -354,9 +354,10 @@ a:hover {
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  min-height: 60px;
   padding: 10px 0;
 }
 
@@ -1536,18 +1537,20 @@ main { flex: 1; }
 @media (max-width: 720px) {
   .header-inner {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
     gap: 8px;
     padding: 10px 0 12px;
   }
 
   .nav {
     flex-wrap: nowrap;
+    justify-content: center;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 4px;
     padding-bottom: 2px;
+    max-width: 100%;
   }
 
   .nav::-webkit-scrollbar {
@@ -1652,23 +1655,9 @@ main { flex: 1; }
 }
 `;
 
-const THEME_SCRIPT = `<script>
-(function(){
-  var s = localStorage.getItem('wow-theme');
-  if (s === 'light' || s === 'dark') document.documentElement.setAttribute('data-theme', s);
-})();
-</script>`;
+const THEME_SCRIPT = ``;
 
 const THEME_TOGGLE_SCRIPT = `<script>
-document.addEventListener('click', function(e) {
-  var btn = e.target.closest('[data-theme-toggle]');
-  if (!btn) return;
-  var cur = document.documentElement.getAttribute('data-theme');
-  var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  var next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersLight ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('wow-theme', next);
-});
 (function() {
   var bg = document.querySelector('.page-bg');
   if (!bg) return;
@@ -1732,18 +1721,13 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
   ${bgClass ? `<div class="page-bg ${escapeHtml(bgClass)}" aria-hidden="true"></div>` : ''}
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/">
-        <img src="/logo.jpg" alt="Wide Open Web smiley logo" class="brand-mark" width="32" height="32">
-        <span>Wide Open Web</span>
-        <span class="brand-tag">WOW</span>
-      </a>
+      <a class="brand" href="/">Wide Open Web</a>
       <nav class="nav" aria-label="Primary">
         ${navItem('/manifesto/', 'Manifesto', 'manifesto')}
         ${navItem('/stack/', 'Stack', 'stack')}
         ${navItem('/spec/', 'Spec', 'spec')}
         ${navItem('/feed/', 'Feed', 'feed')}
         <a href="${GITHUB_ORG}" target="_blank" rel="noopener">GitHub ↗</a>
-        <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle light or dark theme">◐</button>
       </nav>
     </div>
   </header>
