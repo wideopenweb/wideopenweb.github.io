@@ -335,9 +335,19 @@ a:hover {
   font-weight: 700;
   letter-spacing: -0.02em;
   font-size: 1.02rem;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.brand:hover { text-decoration: none; }
+.brand:hover { text-decoration: none; color: #5eead4; }
+
+.brand[aria-current='page'] {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(94, 234, 212, 0.38);
+}
 
 .brand-mark {
   width: 32px;
@@ -393,13 +403,21 @@ a:hover {
   font-weight: 500;
   padding: 6px 11px;
   border-radius: 8px;
-  transition: color 0.15s ease, background 0.15s ease;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.nav a:hover,
-.nav a[aria-current='page'] {
+.nav a:hover {
   color: var(--text);
   background: var(--bg-subtle);
+  text-decoration: none;
+}
+
+.nav a[aria-current='page'] {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(94, 234, 212, 0.42);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -1706,7 +1724,7 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
   ${bgClass ? `<div class="page-bg ${escapeHtml(bgClass)}" aria-hidden="true"></div>` : ''}
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/">Wide Open Web</a>
+      <a class="brand" href="/"${activeNav === 'home' ? ' aria-current="page"' : ''}>Wide Open Web</a>
       <nav class="nav" aria-label="Primary">
         ${navItem('/manifesto/', 'Manifesto', 'manifesto')}
         ${navItem('/stack/', 'Stack', 'stack')}
