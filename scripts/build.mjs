@@ -1444,10 +1444,26 @@ main { flex: 1; }
 
 .footer-inner {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.footer-group {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 16px 24px;
   align-items: center;
+  gap: 8px 16px;
+}
+
+.footer-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
 .footer-links {
@@ -1738,11 +1754,15 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div class="footer-links">
+      <div class="footer-group footer-links">
         <a href="/llms.txt">llms.txt</a>
         <a href="/identity.vcf">identity.vcf</a>
         <a href="/rss.xml">rss.xml</a>
-        ${SOCIAL_LINKS.map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener me">${escapeHtml(s.label)}</a>`).join('\n        ')}
+        <a href="${GITHUB_ORG}" target="_blank" rel="noopener me">GitHub</a>
+      </div>
+      <div class="footer-group footer-links">
+        <span class="footer-label">Legacy Social</span>
+        ${SOCIAL_LINKS.filter((s) => s.id !== 'github').map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener me">${escapeHtml(s.label)}</a>`).join('\n        ')}
       </div>
     </div>
   </footer>
