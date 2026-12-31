@@ -1739,9 +1739,7 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-links">
-        <a href="/manifesto.md">manifesto.md</a>
-        <a href="/stack.md">stack.md</a>
-        <a href="/spec.md">spec.md</a>
+        <a href="/llms.txt">llms.txt</a>
         <a href="/identity.vcf">identity.vcf</a>
         <a href="/rss.xml">rss.xml</a>
         ${SOCIAL_LINKS.map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener me">${escapeHtml(s.label)}</a>`).join('\n        ')}
