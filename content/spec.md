@@ -81,7 +81,7 @@ A WOW feed does not need to duplicate prose from another author's repo to includ
 
 ---
 
-## 4. Portable Identity (`identity/README.md`)
+## 5. Portable Identity (`identity/README.md`)
 
 A WOW site defines its author's public identity in a single human-readable file, `identity/README.md` (alongside an optional avatar image), using the same HTML-comment metadata convention as posts and replies:
 
