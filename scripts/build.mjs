@@ -455,14 +455,72 @@ main { flex: 1; }
 /* Hero */
 .hero {
   position: relative;
-  padding: 72px 0 56px;
+  padding: 96px 0 76px;
   border-bottom: 1px solid var(--border);
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.42) 0%,
+      rgba(9, 14, 20, 0.56) 55%,
+      rgba(9, 14, 20, 0.84) 100%
+    ),
+    url('/bg/meadow.jpg') center 58% / cover no-repeat;
+  color: #f8fafc;
 }
 
 .hero-inner {
   max-width: 780px;
+}
+
+.hero h1 {
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
+}
+
+.hero .hero-lead {
+  color: rgba(241, 245, 249, 0.92);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+}
+
+.hero .eyebrow {
+  background: rgba(11, 18, 26, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.38);
+}
+
+.hero .eyebrow-dot {
+  background: #5eead4;
+}
+
+.hero .btn {
+  background: rgba(11, 18, 26, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8fafc;
+  border-color: rgba(248, 250, 252, 0.28);
+}
+
+.hero .btn:hover {
+  background: rgba(11, 18, 26, 0.82);
+  border-color: #5eead4;
+}
+
+.hero .btn-primary {
+  background: #2dd4bf;
+  color: #051618;
+  border-color: #2dd4bf;
+}
+
+.hero .btn-primary:hover {
+  background: #5eead4;
+  color: #051618;
+}
+
+.hero .btn-ghost {
+  background: rgba(11, 18, 26, 0.45);
+  color: rgba(241, 245, 249, 0.92);
 }
 
 .eyebrow {
@@ -567,6 +625,92 @@ main { flex: 1; }
 
 .section:last-of-type {
   border-bottom: none;
+}
+
+/* Scenic outdoor landscape bands */
+.section-scenic {
+  position: relative;
+  color: #f8fafc;
+}
+
+.section-scenic-mountains {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.62) 0%,
+      rgba(9, 14, 20, 0.52) 50%,
+      rgba(9, 14, 20, 0.72) 100%
+    ),
+    url('/bg/mountains.jpg') center center / cover no-repeat;
+}
+
+.section-scenic-ocean {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.56) 0%,
+      rgba(9, 14, 20, 0.48) 50%,
+      rgba(9, 14, 20, 0.74) 100%
+    ),
+    url('/bg/ocean.jpg') center 62% / cover no-repeat;
+}
+
+.section-scenic h2,
+.section-scenic .section-head a {
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.section-scenic .section-label {
+  color: #5eead4;
+}
+
+.section-scenic .section-sub {
+  color: rgba(241, 245, 249, 0.9);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.38);
+}
+
+.section-scenic .section-sub a {
+  color: #5eead4;
+}
+
+.section-scenic .card {
+  background: rgba(11, 17, 25, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(248, 250, 252, 0.16);
+  color: #eef2f6;
+}
+
+.section-scenic .card:hover {
+  border-color: #5eead4;
+}
+
+.section-scenic .repo-name,
+.section-scenic .repo-role,
+.section-scenic .card h3 {
+  color: #ffffff;
+}
+
+.section-scenic .card p {
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.section-scenic .card-foot,
+.section-scenic .card-foot a {
+  color: #5eead4;
+}
+
+.section-scenic .pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.section-scenic .pill-active {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: rgba(94, 234, 212, 0.4);
+  color: #5eead4;
 }
 
 .section-head {
@@ -920,10 +1064,40 @@ main { flex: 1; }
 
 /* Prose / Article pages */
 .page-banner {
-  padding: 52px 0 36px;
+  padding: 68px 0 46px;
   border-bottom: 1px solid var(--border);
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.46) 0%,
+      rgba(9, 14, 20, 0.72) 100%
+    ),
+    url('/bg/mountains.jpg') center 45% / cover no-repeat;
+  color: #f8fafc;
+}
+
+.page-banner.banner-ocean {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.42) 0%,
+      rgba(9, 14, 20, 0.72) 100%
+    ),
+    url('/bg/ocean.jpg') center 58% / cover no-repeat;
+}
+
+.page-banner.banner-meadow {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 14, 20, 0.44) 0%,
+      rgba(9, 14, 20, 0.74) 100%
+    ),
+    url('/bg/meadow.jpg') center 55% / cover no-repeat;
+}
+
+.page-banner .section-label {
+  color: #5eead4;
 }
 
 .page-banner h1 {
@@ -932,6 +1106,8 @@ main { flex: 1; }
   letter-spacing: -0.03em;
   line-height: 1.12;
   max-width: var(--prose-w);
+  color: #ffffff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.42);
 }
 
 .page-banner-meta {
@@ -941,7 +1117,19 @@ main { flex: 1; }
   align-items: center;
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  color: var(--text-muted);
+  color: rgba(241, 245, 249, 0.88);
+}
+
+.page-banner-meta a {
+  color: #5eead4;
+}
+
+.page-banner-meta code {
+  background: rgba(11, 18, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #f8fafc;
 }
 
 .prose-wrap {
@@ -1600,7 +1788,7 @@ function renderHome(essays) {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-scenic section-scenic-mountains">
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -1615,7 +1803,7 @@ function renderHome(essays) {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-scenic section-scenic-ocean">
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -1647,9 +1835,9 @@ function renderHome(essays) {
   `;
 }
 
-function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, htmlContent }) {
+function renderProsePage({ eyebrow, title, subtitle, mdPath, sourceUrl, bannerClass = '', htmlContent }) {
   return `
-  <section class="page-banner">
+  <section class="page-banner ${escapeHtml(bannerClass)}">
     <div class="wrap">
       <p class="section-label">${escapeHtml(eyebrow)}</p>
       <h1>${escapeHtml(title)}</h1>
@@ -1715,7 +1903,7 @@ function renderEssaysIndex(posts) {
     .join('\n');
 
   return `
-  <section class="page-banner">
+  <section class="page-banner banner-ocean">
     <div class="wrap">
       <p class="section-label">WOW Feed · Curated Stream</p>
       <h1>Wide Open Web Feed</h1>
@@ -1864,6 +2052,16 @@ async function main() {
   // Assets & config
   writeOut('styles.css', CSS);
   fs.copyFileSync(path.join(ASSETS_DIR, 'logo.jpg'), path.join(DIST_DIR, 'logo.jpg'));
+  const bgSrcDir = path.join(ASSETS_DIR, 'bg');
+  if (fs.existsSync(bgSrcDir)) {
+    const bgDistDir = path.join(DIST_DIR, 'bg');
+    ensureDir(bgDistDir);
+    for (const file of fs.readdirSync(bgSrcDir)) {
+      if (/\.(jpe?g|png|webp)$/i.test(file)) {
+        fs.copyFileSync(path.join(bgSrcDir, file), path.join(bgDistDir, file));
+      }
+    }
+  }
   writeOut('CNAME', fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8'));
   writeOut('.nojekyll', '');
 
@@ -1925,6 +2123,7 @@ async function main() {
         title: 'The WOW Stack & Architecture',
         subtitle: 'Open utilities built on git, Markdown, HTML, vCard, and DNS',
         mdPath: '/stack.md',
+        bannerClass: 'banner-ocean',
         htmlContent: marked.parse(stripLeadingH1(stackMd)),
       }),
     })
