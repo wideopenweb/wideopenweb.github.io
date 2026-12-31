@@ -1445,7 +1445,7 @@ main { flex: 1; }
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px 24px;
   align-items: center;
 }
@@ -1738,9 +1738,6 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>
-        <strong>Wide Open Web</strong> — Pure static HTML &amp; Markdown. Zero frameworks.
-      </div>
       <div class="footer-links">
         <a href="/manifesto.md">manifesto.md</a>
         <a href="/stack.md">stack.md</a>
