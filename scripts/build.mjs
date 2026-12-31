@@ -183,6 +183,15 @@ const LIVE_EXAMPLES = [
   },
 ];
 
+const SOCIAL_LINKS = [
+  { id: 'github', label: 'GitHub', url: 'https://github.com/wideopenweb' },
+  { id: 'x', label: 'X', url: 'https://x.com/wideopenweb' },
+  { id: 'bluesky', label: 'Bluesky', url: 'https://bsky.app/profile/wideopenweb.bsky.social' },
+  { id: 'reddit', label: 'Reddit', url: 'https://www.reddit.com/r/wideopenweb/' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/wideopenweb/' },
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/thewideopenweb/' },
+];
+
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#0b0f14"/>
   <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-opacity="0.7"/>
@@ -1503,6 +1512,8 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
   <link rel="icon" type="image/jpeg" href="/logo.jpg">
   <link rel="apple-touch-icon" href="/logo.jpg">
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(SITE_TITLE)} RSS" href="/rss.xml">
+  <link rel="alternate" type="text/vcard" title="${escapeHtml(SITE_TITLE)} vCard" href="/identity.vcf">
+  ${SOCIAL_LINKS.map((s) => `<link rel="me" href="${escapeHtml(s.url)}">`).join('\n  ')}
   ${rawMdPath ? `<link rel="alternate" type="text/markdown" title="Markdown source" href="${escapeHtml(rawMdPath)}">` : ''}
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
@@ -1550,9 +1561,10 @@ function renderLayout({ title, description, canonicalPath, canonicalUrlOverride,
         <a href="/manifesto.md">manifesto.md</a>
         <a href="/stack.md">stack.md</a>
         <a href="/spec.md">spec.md</a>
+        <a href="/identity.vcf">identity.vcf</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="/rss.xml">rss.xml</a>
-        <a href="${GITHUB_ORG}" target="_blank" rel="noopener">github.com/wideopenweb</a>
+        ${SOCIAL_LINKS.map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener me">${escapeHtml(s.label)}</a>`).join('\n        ')}
       </div>
     </div>
   </footer>
@@ -1954,6 +1966,23 @@ function buildJsonFeed(posts) {
   );
 }
 
+function buildIdentityVcard() {
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:4.0',
+    'FN:Wide Open Web (WOW)',
+    'ORG:Wide Open Web',
+    'KIND:organization',
+    `URL:${SITE_URL}`,
+    `PHOTO;MEDIATYPE=image/jpeg:${SITE_URL}/logo.jpg`,
+    `NOTE:${SITE_DESCRIPTION}`,
+    ...SOCIAL_LINKS.map((s) => `URL;TYPE=${s.id}:${s.url}`),
+    'END:VCARD',
+    '',
+  ];
+  return lines.join('\r\n');
+}
+
 function buildLlmsTxt(essays) {
   const essayLines = essays
     .map((e) => {
@@ -2212,6 +2241,7 @@ async function main() {
   );
 
   // Machine-readable feeds & maps
+  writeOut('identity.vcf', buildIdentityVcard());
   writeOut('feed/feed.json', buildJsonFeed(essays));
   writeOut('llms.txt', buildLlmsTxt(essays));
   writeOut('rss.xml', buildRss(essays));
